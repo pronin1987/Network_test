@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тест Сетевого Инженера</title>
+    <style>
+        :root {
+            --bg: #f2f2f7;
+            --card: #ffffff;
+            --text: #000000;
+            --primary: #007aff;
+            --correct: #34c759;
+            --wrong: #ff3b30;
+            --gray: #8e8e93;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #000000;
+                --card: #1c1c1e;
+                --text: #ffffff;
+                --gray: #98989d;
+            }
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 24px; text-align: center; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: var(--gray); font-size: 14px; margin-bottom: 24px; }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: opacity 0.2s;
+        }
+        .btn:active { opacity: 0.8; }
+        
+        .topic {
+            font-size: 12px;
+            color: var(--primary);
+            background: rgba(0, 122, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .question-text { font-size: 18px; font-weight: 500; margin-bottom: 24px; line-height: 1.4; }
+        
+        .option {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--text);
+            text-align: left;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .option:active { opacity: 0.7; }
+        .option.correct { background: rgba(52, 199, 89, 0.2); border-color: var(--correct); }
+        .option.wrong { background: rgba(255, 59, 48, 0.2); border-color: var(--wrong); }
+        .option:disabled { opacity: 0.8; cursor: default; }
+        
+        .result { text-align: center; }
+        .score { font-size: 56px; font-weight: 700; margin: 20px 0; }
+        .score.good { color: var(--correct); }
+        .score.bad { color: var(--wrong); }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="start-screen">
+    <h1>Тест Сетевого Инженера</h1>
+    <p class="subtitle">20 вопросов из разных тем</p>
+    <p style="text-align:center; color:var(--gray);" id="total-count">Загрузка базы...</p>
+    <button class="btn" id="start-btn" onclick="startTest()" disabled>Начать тест</button>
+</div>
+
+<div class="container hidden" id="quiz-screen">
+    <div id="progress" style="font-size:14px; color:var(--gray); margin-bottom:12px;">Вопрос 1 из 20</div>
+    <div class="topic" id="q-topic">Тема</div>
+    <div class="question-text" id="q-text">Текст вопроса</div>
+    <div id="q-options"></div>
+    <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Далее</button>
+</div>
+
+<div class="container hidden" id="result-screen">
+    <div class="result">
+        <h1>Результат</h1>
+        <div class="score" id="score-display">0</div>
+        <p id="score-text" style="color:var(--gray); margin-bottom:24px;"></p>
+        <button class="btn" onclick="startTest()">Пройти ещё раз</button>
+    </div>
+</div>
+
+<script>
+    let allQuestions = [];
+    let testQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // Функция парсинга файла questions.txt
+    async function loadQuestions() {
+        try {
+            const response = await fetch('questions.txt');
+            const text = await response.text();
+            const lines = text.split('\n');
+            
+            let currentTopic = "Разное";
+            let currentQ = null;
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+                
+                if (line.startsWith('#')) {
+                    currentTopic = line.replace(/#/g, '').trim();
+                } else if (line.startsWith('Вопрос:')) {
+                    if (currentQ) allQuestions.push(currentQ);
+                    currentQ = {
+                        topic: currentTopic,
+                        text: line.replace('Вопрос:', '').trim(),
+                        options: [],
+                        answer: null
+                    };
+                } else if (line.startsWith('+')) {
+                    if (currentQ) {
+                        currentQ.answer = line.replace('+', '').trim();
+                        currentQ.options.push(currentQ.answer);
+                    }
+                } else if (line.startsWith('-')) {
+                    if (currentQ) {
+                        currentQ.options.push(line.replace('-', '').trim());
+                    }
+                }
+            }
+            if (currentQ) allQuestions.push(currentQ);
+            
+            allQuestions = allQuestions.filter(q => q.answer && q.options.length >= 2);
+            document.getElementById('total-count').innerText = `Всего вопросов в базе: ${allQuestions.length}`;
+            if (allQuestions.length > 0) {
+                document.getElementById('start-btn').disabled = false;
+            }
+        } catch (e) {
+            console.error(e);
+            document.getElementById('total-count').innerText = "Ошибка загрузки базы вопросов";
+        }
+    }
+
+    // Перемешивание массива (Fisher-Yates)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startTest() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        
+        // Выбираем 20 случайных вопросов
+        testQuestions = shuffle([...allQuestions]).slice(0, 20);
+        currentIndex = 0;
+        score = 0;
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = testQuestions[currentIndex];
+        isAnswered = false;
+        
+        document.getElementById('progress').innerText = `Вопрос ${currentIndex + 1} из ${testQuestions.length}`;
+        document.getElementById('q-topic').innerText = q.topic;
+        document.getElementById('q-text').innerText = q.text;
+        
+        const optionsDiv = document.getElementById('q-options');
+        optionsDiv.innerHTML = '';
+        
+        const shuffledOptions = shuffle([...q.options]);
+        
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(btn, opt, q.answer);
+            optionsDiv.appendChild(btn);
+        });
+        
+        document.getElementById('next-btn').classList.add('hidden');
+        document.getElementById('next-btn').innerText = (currentIndex === testQuestions.length - 1) ? 'Показать результат' : 'Далее';
+    }
+
+    function checkAnswer(btn, selected, correct) {
+        if (isAnswered) return;
+        isAnswered = true;
+        
+        if (selected === correct) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            // Подсвечиваем правильный
+            const btns = document.querySelectorAll('.option');
+            btns.forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+        }
+        
+        // Блокируем все кнопки
+        document.querySelectorAll('.option').forEach(b => b.disabled = true);
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        if (currentIndex < testQuestions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const scoreDisplay = document.getElementById('score-display');
+        scoreDisplay.innerText = `${score} / ${testQuestions.length}`;
+        
+        if (score >= 18) {
+            scoreDisplay.className = 'score good';
+            document.getElementById('score-text').innerText = "Отлично! Вы готовы к собеседованию.";
+        } else if (score >= 14) {
+            scoreDisplay.className = 'score good';
+            document.getElementById('score-text').innerText = "Хорошо. База есть, но есть над чем поработать.";
+        } else {
+            scoreDisplay.className = 'score bad';
+            document.getElementById('score-text').innerText = "Стоит повторить теорию и попробовать снова.";
+        }
+    }
+
+    // Запуск загрузки при старте
+    window.onload = loadQuestions;
+</script>
+</body>
+</html>
