@@ -13,6 +13,8 @@
             --correct: #34c759;
             --wrong: #ff3b30;
             --gray: #8e8e93;
+            --explanation-bg: #e5f1ff;
+            --explanation-text: #004080;
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -20,6 +22,8 @@
                 --card: #1c1c1e;
                 --text: #ffffff;
                 --gray: #98989d;
+                --explanation-bg: #0a2a4a;
+                --explanation-text: #8cc4ff;
             }
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -93,6 +97,18 @@
         .option.wrong { background: rgba(255, 59, 48, 0.2); border-color: var(--wrong); }
         .option:disabled { opacity: 0.8; cursor: default; }
         
+        /* Блок с пояснением */
+        .explanation {
+            margin-top: 16px;
+            padding: 16px;
+            background-color: var(--explanation-bg);
+            color: var(--explanation-text);
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+            border-left: 4px solid var(--primary);
+        }
+
         .result { text-align: center; }
         .score { font-size: 56px; font-weight: 700; margin: 20px 0; }
         .score.good { color: var(--correct); }
@@ -115,6 +131,10 @@
     <div class="topic" id="q-topic">Тема</div>
     <div class="question-text" id="q-text">Текст вопроса</div>
     <div id="q-options"></div>
+    
+    <!-- Блок для пояснения -->
+    <div id="q-explanation" class="explanation hidden"></div>
+    
     <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Далее</button>
 </div>
 
@@ -134,7 +154,7 @@
     let score = 0;
     let isAnswered = false;
 
-    // Функция парсинга файла questions.txt
+    // Обновленный парсер (теперь читает и пояснения)
     async function loadQuestions() {
         try {
             const response = await fetch('questions.txt');
@@ -156,7 +176,8 @@
                         topic: currentTopic,
                         text: line.replace('Вопрос:', '').trim(),
                         options: [],
-                        answer: null
+                        answer: null,
+                        explanation: ""
                     };
                 } else if (line.startsWith('+')) {
                     if (currentQ) {
@@ -166,6 +187,10 @@
                 } else if (line.startsWith('-')) {
                     if (currentQ) {
                         currentQ.options.push(line.replace('-', '').trim());
+                    }
+                } else if (line.startsWith('=')) { // Читаем пояснение
+                    if (currentQ) {
+                        currentQ.explanation = line.replace('=', '').trim();
                     }
                 }
             }
@@ -182,7 +207,6 @@
         }
     }
 
-    // Перемешивание массива (Fisher-Yates)
     function shuffle(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -196,7 +220,6 @@
         document.getElementById('result-screen').classList.add('hidden');
         document.getElementById('quiz-screen').classList.remove('hidden');
         
-        // Выбираем 20 случайных вопросов
         testQuestions = shuffle([...allQuestions]).slice(0, 20);
         currentIndex = 0;
         score = 0;
@@ -211,6 +234,11 @@
         document.getElementById('q-topic').innerText = q.topic;
         document.getElementById('q-text').innerText = q.text;
         
+        // Скрываем пояснение при новом вопросе
+        const expDiv = document.getElementById('q-explanation');
+        expDiv.classList.add('hidden');
+        expDiv.innerText = '';
+        
         const optionsDiv = document.getElementById('q-options');
         optionsDiv.innerHTML = '';
         
@@ -220,7 +248,7 @@
             const btn = document.createElement('button');
             btn.className = 'option';
             btn.innerText = opt;
-            btn.onclick = () => checkAnswer(btn, opt, q.answer);
+            btn.onclick = () => checkAnswer(btn, opt, q);
             optionsDiv.appendChild(btn);
         });
         
@@ -228,23 +256,28 @@
         document.getElementById('next-btn').innerText = (currentIndex === testQuestions.length - 1) ? 'Показать результат' : 'Далее';
     }
 
-    function checkAnswer(btn, selected, correct) {
+    function checkAnswer(btn, selected, questionObj) {
         if (isAnswered) return;
         isAnswered = true;
         
-        if (selected === correct) {
+        if (selected === questionObj.answer) {
             btn.classList.add('correct');
             score++;
         } else {
             btn.classList.add('wrong');
-            // Подсвечиваем правильный
             const btns = document.querySelectorAll('.option');
             btns.forEach(b => {
-                if (b.innerText === correct) b.classList.add('correct');
+                if (b.innerText === questionObj.answer) b.classList.add('correct');
             });
         }
         
-        // Блокируем все кнопки
+        // Показываем пояснение, если оно есть
+        if (questionObj.explanation) {
+            const expDiv = document.getElementById('q-explanation');
+            expDiv.innerText = questionObj.explanation;
+            expDiv.classList.remove('hidden');
+        }
+        
         document.querySelectorAll('.option').forEach(b => b.disabled = true);
         document.getElementById('next-btn').classList.remove('hidden');
     }
@@ -277,7 +310,6 @@
         }
     }
 
-    // Запуск загрузки при старте
     window.onload = loadQuestions;
 </script>
 </body>
