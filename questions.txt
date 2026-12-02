@@ -1,52 +1,171 @@
-# Протоколы (DNS, DHCP, HTTP)
+# Протоколы и Порты
 Вопрос: Какой порт по умолчанию используется для протокола HTTPS?
 + 443
 - 80
 - 22
 - 8080
+= HTTPS использует порт 443 по умолчанию для защищенного веб-трафика. Порт 80 — это HTTP, 22 — SSH, 8080 — альтернативный HTTP.
+
+Вопрос: Какой порт используется протоколом SSH?
++ 22
+- 23
+- 21
+- 25
+= SSH (Secure Shell) работает на порту 22. Порт 23 — это Telnet (незащищенный), 21 — FTP, 25 — SMTP.
+
+Вопрос: На каком порту по умолчанию работает DNS?
++ 53
+- 67
+- 80
+- 123
+= DNS использует порт 53 (чаще UDP для запросов, TCP для зон). 67 — DHCP, 123 — NTP.
+
+Вопрос: Какой порт используется для отправки SNMP Trap сообщений?
++ 162
+- 161
+- 514
+- 443
+= SNMP-опрос идет на порт 161 (UDP), а сами уведомления (Traps) отправляются на порт 162.
+
+Вопрос: Какой порт по умолчанию используется для Syslog?
++ 514
+- 161
+- 162
+- 53
+= Syslog обычно использует UDP порт 514 для отправки логов на сервер.
+
+Вопрос: Какой порт используется для DHCP-сервера?
++ 67
+- 68
+- 53
+- 123
+= DHCP-сервер слушает порт 67, а DHCP-клиент отправляет запросы с порта 68.
+
+Вопрос: На каком порту работает протокол BGP?
++ 179
+- 89
+- 110
+- 443
+= BGP использует TCP порт 179 для установления сессий и обмена маршрутами.
+
+Вопрос: Какой порт используется для протокола NTP?
++ 123
+- 161
+- 514
+- 8080
+= NTP (Network Time Protocol) использует UDP порт 123 для синхронизации времени.
+
+Вопрос: Какой протокол использует порты 20 и 21?
++ FTP
+- SFTP
+- TFTP
+- HTTP
+= FTP использует 21 (управление) и 20 (передача данных). SFTP работает через SSH (порт 22), TFTP — 69.
+
+Вопрос: Какой порт по умолчанию используется для LDAP?
++ 389
+- 636
+- 443
+- 80
+= LDAP использует порт 389. Защищенная версия LDAPS использует 636.
+
+Вопрос: Что такое MTU?
++ Максимальный размер блока данных, передаваемого по сети
+- Минимальная скорость канала
+- Максимальное количество VLAN
+- Тип сетевого кабеля
+= MTU (Maximum Transmission Unit) — это максимальный размер полезной нагрузки пакета. Стандартный MTU для Ethernet — 1500 байт.
+
+Вопрос: Что означает аббревиатура ARP?
++ Address Resolution Protocol
+- Automatic Routing Protocol
+- Advanced Routing Protocol
+- Applied Routing Protocol
+= ARP (Address Resolution Protocol) используется для сопоставления IP-адреса с MAC-адресом.
+
+Вопрос: Какой протокол используется для сопоставления IP-адреса с MAC-адресом в IPv4?
++ ARP
+- NDP
+- DHCP
+- DNS
+= ARP. В IPv6 для этого используется NDP (Neighbor Discovery Protocol).
+
+Вопрос: Какое основное отличие TCP от UDP?
++ TCP гарантирует доставку данных, UDP — нет
+- UDP быстрее, но ненадежен
+- TCP используется только для веб-трафика
+- UDP используется только для DNS
+= TCP устанавливает соединение и гарантирует доставку (ретраи, подтверждения). UDP просто отправляет пакеты без гарантий.
+
+Вопрос: Что произойдет, если пакет превышает размер MTU?
++ Он будет фрагментирован
+- Он будет отброшен
+- Он будет отправлен в обход
+- Скорость канала упадет
+= Пакет будет фрагментирован (если в заголовке IP стоит флаг DF — Don't Fragment, то пакет будет отброшен с ошибкой ICMP).
+
+Вопрос: Какой протокол используется для разрешения доменных имен в IP-адреса?
++ DNS
+- DHCP
+- ARP
+- SNMP
+= DNS (Domain Name System) переводит доменные имена (например, google.com) в IP-адреса.
 
 Вопрос: Какая запись DNS используется для указания почтового сервера?
 + MX
 - A
 - CNAME
 - TXT
+= Запись MX (Mail Exchanger) указывает, на какой сервер отправлять почту для этого домена. A — это IPv4 адрес.
 
-Вопрос: Какой тип сообщения DHCP используется клиентом для запроса IP-адреса?
-+ Discover
-- Offer
-- Request
-- Ack
+Вопрос: Какая запись DNS используется для IPv6-адреса?
++ AAAA
+- A
+- PTR
+- NS
+= AAAA (четыре буквы A, так как IPv6 адрес в 4 раза длиннее). Запись A используется для IPv4.
 
-Вопрос: Какое сообщение DHCP отправляет сервер в ответ на Discover?
-+ Offer
-- Discover
-- Request
-- Ack
+Вопрос: Какой процесс назначает IP-адреса клиентам в сети?
++ DHCP
+- DNS
+- ARP
+- NAT
+= DHCP (Dynamic Host Configuration Protocol) автоматически выдает IP-адреса, шлюзы и DNS-серверы клиентам.
 
+Вопрос: Какой тип NAT позволяет множеству устройств выходить в интернет через один публичный IP?
++ PAT (NAT Overload)
+- Static NAT
+- Dynamic NAT
+- Twice NAT
+= PAT (Port Address Translation) или NAT Overload использует разные порты для отслеживания разных сессий внутри локальной сети.
 # Коммутация (VLAN, Trunk)
 Вопрос: Какой стандарт IEEE описывает тегирование VLAN?
 + 802.1Q
 - 802.1D
 - 802.3ad
 - 802.1X
+= Стандарт 802.1Q добавляет 4-байтовый тег в кадр Ethernet, чтобы коммутаторы понимали, к какому VLAN относится трафик.
 
 Вопрос: Что произойдет, если на двух концах Trunk-канала настроены разные Native VLAN?
 + Возникнет потеря связи и ошибки в нетегированном трафике
 - Ничего не изменится
 - Трафик будет передаваться в VLAN по умолчанию
 - Коммутатор автоматически синхронизирует VLAN
+= Native VLAN передается без тега. Если на разных концах она разная, коммутатор получатель поместит этот трафик в свой (неправильный) Native VLAN. Это создает уязвимость (VLAN Hopping) и ломает связь.
 
 Вопрос: Какой режим порта коммутатора позволяет передавать трафик нескольких VLAN с тегами?
 + Trunk
 - Access
 - Hybrid
 - Routed
+= Trunk-порт передает тегированный трафик. Access-порт передает трафик только одного VLAN без тега. Hybrid (в основном Huawei) может передавать и тегированный, и нетегированный трафик.
 
-Вопрос: Какая команда в Cisco IOS создает VLAN с идентификатором 10?
-+ vlan 10
-- create vlan 10
-- set vlan 10
-- interface vlan 10
+Вопрос: Какой VLAN по умолчанию используется как Native VLAN на портах Trunk в Eltex?
++ VLAN 1
+- VLAN 10
+- VLAN 100
+- VLAN 4095
+= По умолчанию Native VLAN — это VLAN 1. В целях безопасности рекомендуется изменить её на неиспользуемый VLAN.
 
 # STP / RSTP
 Вопрос: Какое устройство в сети STP выбирается корневым (Root Bridge)?
@@ -54,24 +173,42 @@
 - С наибольшим MAC-адресом
 - С наибольшим приоритетом
 - Тот, который включился первым
+= Bridge ID состоит из приоритета (по умолчанию 32768) и MAC-адреса. Побеждает тот, у кого Bridge ID меньше.
 
 Вопрос: Какое состояние порта RSTP позволяет передавать данные?
 + Forwarding
 - Blocking
 - Listening
 - Learning
+= Forwarding — рабочее состояние. Blocking/Alternate — резерв. В RSTP убрали состояния Listening и Disabled (осталось Discarding).
 
 Вопрос: Какая функция защищает STP от подключения несанкционированного коммутатора со старшим приоритетом?
-+ BPDU Guard
-- Root Guard
++ Root Guard
+- BPDU Guard
 - Loop Guard
 - Storm Control
+= Root Guard запрещает порту принимать BPDU, которые могут сделать этот коммутатор корневым. BPDU Guard полностью отключает порт при получении BPDU.
 
 Вопрос: В чем главное преимущество RSTP (802.1w) перед STP (802.1D)?
 + Быстрая конвергенция (секунды вместо минут)
 - Поддержка VLAN
 - Поддержка IPv6
 - Шифрование BPDU
+= STP сходится 30-50 секунд (Listening + Learning). RSTP использует механизм Proposal/Agreement и Edge-порты, что позволяет сходиться за доли секунды.
+
+Вопрос: Какой протокол предотвращает образование петель на канальном уровне?
++ STP
+- OSPF
+- BGP
+- LACP
+= STP (Spanning Tree Protocol) блокирует избыточные порты, чтобы широковещательные штормы не убили сеть.
+
+Вопрос: Что такое BPDU?
++ Служебный кадр протокола STP
+- Тип IP-пакета
+- Протокол маршрутизации
+- Запись в таблице MAC
+= BPDU (Bridge Protocol Data Unit) — это сообщения, которыми обмениваются коммутаторы для выбора Root Bridge и построения дерева.
 
 # Агрегация каналов
 Вопрос: Какой протокол используется для динамического согласования агрегации каналов?
@@ -79,24 +216,21 @@
 - STP
 - VTP
 - CDP
+= LACP (Link Aggregation Control Protocol, стандарт 802.3ad) позволяет коммутаторам договариваться о создании EtherChannel.
 
 Вопрос: На каком уровне OSI работает агрегация каналов (EtherChannel)?
 + L2 (Канальный)
 - L1 (Физический)
 - L3 (Сетевой)
 - L4 (Транспортный)
+= Агрегация объединяет физические порты в один логический интерфейс на канальном уровне (L2).
 
 Вопрос: Какое требование обязательно для настройки EtherChannel между двумя коммутаторами?
 + Одинаковые параметры скорости, дуплекса и VLAN на обоих концах
 - Разные VLAN на разных концах
 - Наличие маршрутизатора между коммутаторами
 - Использование только оптоволокна
-
-Вопрос: Что означает стандарт 802.3ad?
-+ Агрегация каналов
-- Виртуальные сети
-- Беспроводная связь
-- Безопасность портов
+= Все порты в одной группе должны иметь одинаковые настройки скорости, дуплекса, типа (Access/Trunk) и разрешенных VLAN.
 
 # Маршрутизация (OSPF, EIGRP)
 Вопрос: Какой алгоритм используется в OSPF для поиска кратчайшего пути?
@@ -104,146 +238,2394 @@
 - Алгоритм Беллмана-Форда
 - Алгоритм Дюффы
 - Вектор расстояния
+= OSPF использует алгоритм Дейкстры (Shortest Path First) для построения дерева кратчайших путей.
 
-Вопрос: Что такое административное расстояние (AD) в Cisco?
-+ Показатель приоритета источника маршрута
-- Метрика протокола маршрутизации
-- Время жизни пакета
-- Скорость интерфейса
-
-Вопрос: Какое административное расстояние по умолчанию у статического маршрута в Cisco?
-+ 1
-- 0
-- 90
-- 110
-
-Вопрос: Что произойдет, если маршрутизатор получит маршрут к одной сети по OSPF и EIGRP?
-+ Он выберет OSPF, так как AD ниже (110 против 90)
-- Он выберет EIGRP, так как метрика лучше
+Вопрос: Что произойдет, если маршрутизатор получит маршрут к одной сети по OSPF (AD 110) и EIGRP (AD 90)?
++ Он выберет EIGRP, так как AD ниже
+- Он выберет OSPF, так как он надежнее
 - Он будет балансировать нагрузку
 - Он отбросит оба маршрута
+= Маршрутизатор выбирает маршрут с наименьшим административным расстоянием (AD). EIGRP (90) выигрывает у OSPF (110).
+# Eltex MES CLI - Системные команды и ресурсы
+Вопрос: Какая команда в Eltex MES показывает текущие лимиты ресурсов маршрутизации (IPv4/IPv6 entries, neighbors)?
++ show system router resources
+- show ip route summary
+- display routing-table
+- show resource-usage
+= Команда show system router resources выводит текущее использование и зарезервированные лимиты для IPv4/IPv6 маршрутов, соседей и интерфейсов. Для MES23xx лимит IPv4 entries по умолчанию 512, для MES33xx — 5120 [citation:5].
 
-# BGP, MPLS, SD-WAN
-Вопрос: Что такое BGP?
-+ Протокол маршрутизации между автономными системами
-- Протокол внутренней маршрутизации
-- Протокол шифрования
-- Протокол коммутации
+Вопрос: Какая команда в Eltex MES позволяет изменить максимальное количество IPv4 записей в таблице маршрутизации?
++ system router resources
+- ip routing limit
+- router max-entries
+- set route capacity
+= В режиме глобальной конфигурации команда system router resources позволяет задать параметры ip-entries, ipv6-entries и multicast-entries. Для MES23xx диапазон ip-entries: 8-824, для MES33xx: 8-12952 .
 
-Вопрос: Какой атрибут BGP имеет наивысший приоритет при выборе маршрута по умолчанию в Cisco?
-+ Weight (Вес)
-- Local Preference
-- AS-Path
+Вопрос: Какая команда в Eltex MES настраивает приветственный баннер при подключении к устройству?
++ banner exec
+- banner motd
+- welcome message
+- login banner
+= Команда banner exec X (где X — разделитель) позволяет задать текст приветствия для неавторизованных пользователей. В баннере можно использовать переменные $(hostname) и $(location) [citation:5].
+
+Вопрос: Какую переменную можно использовать в баннере Eltex MES для отображения имени устройства?
++ $(hostname)
+- %hostname%
+- {hostname}
+- $HOSTNAME
+= В баннере Eltex поддерживаются переменные $(hostname) и $(location). Имя устройства задается командой ip domain name .
+
+Вопрос: Какая команда в Eltex MES создает макрос для выполнения группы команд?
++ macro name
+- script create
+- command alias
+- batch define
+= Команда macro name <имя> позволяет создать макрос из последовательности команд. Запуск макроса выполняется командой macro apply <имя> .
+
+Вопрос: Какая команда запускает ранее созданный макрос в Eltex MES?
++ macro apply
+- macro run
+- execute macro
+- macro start
+= После создания макроса командой macro name, его выполнение запускается командой macro apply <имя_макроса> .
+
+# Eltex MES CLI - PoE (Power over Ethernet)
+Вопрос: Какая команда в Eltex MES показывает состояние электропитания всех PoE-интерфейсов?
++ show power inline
+- show poe status
+- display power
+- show inline power
+= Команда show power inline выводит общий статус PoE-подсистемы, номинальную и потребляемую мощность, а также состояние каждого порта (Admin/Oper/Power) [citation:4][citation:6].
+
+Вопрос: Какая команда в Eltex MES показывает состояние PoE конкретного порта?
++ show power inline GigabitEthernet1/0/1
+- show poe port gi1/0/1
+- display power interface gi1/0/1
+- show inline gi1/0/1
+= Для детальной информации по одному порту используется show power inline <интерфейс>. Вывод включает статус (On/Searching/Off/Fault), стандарт (802.3af/at), потребляемую мощность и счетчики ошибок [citation:4][citation:6].
+
+Вопрос: Что означает статус "Searching" в выводе show power inline для порта Eltex?
++ Питание включено, но PoE-устройство не подключено
+- Порт отключен администратором
+- Произошла авария питания
+- Идет согласование мощности
+= Статус Searching означает, что питание на порту включено и коммутатор ожидает подключения PoE-устройства. Статус On — устройство подключено и потребляет мощность [citation:6].
+
+Вопрос: Что означает статус "Fault" в выводе show power inline?
++ Авария питания порта (запрос мощности больше доступной или перегрузка)
+- Порт в режиме ожидания
+- Порт отключен вручную
+- Идет тестирование кабеля
+= Fault указывает на проблему: PoE-устройство запросило мощность больше доступной или потребляемая мощность превысила заданный предел. Рекомендуется обращение в техподдержку [citation:4].
+
+Вопрос: Какая команда в Eltex MES включает отправку SNMP-трапов для событий PoE?
++ power inline traps enable
+- poe trap enable
+- snmp-server enable traps poe
+- power trap on
+= Команда power inline traps enable в режиме конфигурации разрешает формирование информационных сообщений для подсистемы PoE [citation:4].
+
+Вопрос: Какая команда в Eltex MES показывает потребление мощности всеми PoE-интерфейсами?
++ show power inline consumption
+- show poe consumption all
+- display power usage
+- show inline power all
+= show power inline consumption выводит таблицу с потреблением (Power[W]), лимитом (Power Limit[W]), током (Current[mA]) и напряжением (Voltage[V]) для каждого PoE-порта [citation:6][citation:8].
+
+Вопрос: Какая команда в Eltex MES запускает TDR-тест кабеля для диагностики проблем с PoE?
++ test cable-diagnostics tdr interface
+- cable test tdr
+- diagnose cable
+- test cable tdr
+= test cable-diagnostics tdr interface <интерфейс> запускает тест целостности витой пары. Результаты показывают статус пар: OK, Open, Short, Impedance-Mismatch [citation:4][citation:8].
+
+# Eltex MES CLI - Резервирование конфигурации
+Вопрос: Какая команда в Eltex MES включает автоматическое резервирование конфигурации на сервере?
++ backup auto
+- config backup auto
+- auto backup enable
+- backup enable
+= Команда backup auto в глобальной конфигурации включает автоматическое резервирование конфигурации на удаленном сервере .
+
+Вопрос: Какая команда в Eltex MES указывает TFTP-сервер для резервирования конфигурации?
++ backup server tftp://
+- backup tftp server
+- config backup tftp
+- backup destination tftp
+= backup server tftp://<IP-адрес> задает сервер, на который будет производиться резервирование конфигурации .
+
+Вопрос: Какая команда в Eltex MES задает путь к файлу резервной копии на сервере?
++ backup path
+- backup file
+- backup destination
+- backup filename
+= Команда backup path <путь> указывает расположение файла конфигурации на сервере резервного копирования .
+
+Вопрос: Какая команда в Eltex MES включает резервирование конфигурации при каждом сохранении пользователем?
++ backup write-memory
+- backup on-save
+- backup auto-save
+- backup commit
+= backup write-memory включает резервирование конфигурации при выполнении команды сохранения (write memory) .
+
+Вопрос: Какая команда в Eltex MES показывает историю успешных резервирований конфигурации?
++ show backup history
+- show backup log
+- display backup history
+- show backup status
+= show backup history выводит информацию об удачных попытках резервирования конфигурации на сервере .
+
+Вопрос: Какая команда в Eltex MES показывает текущие настройки резервирования конфигурации?
++ show backup
+- show backup config
+- display backup settings
+- show backup parameters
+= show backup отображает текущие параметры резервирования: сервер, путь, период и статус автоматического резервирования .
+
+# Eltex MES CLI - QoS
+Вопрос: Какая команда в Eltex MES показывает текущий режим доверия QoS?
++ show qos
+- show qos trust
+- display qos mode
+- show qos config
+= show qos выводит текущий режим (Basic mode), тип доверия (Basic trust: cos-dscp) и статус маппинга CoS/DSCP [citation:10].
+
+Вопрос: Какой режим доверия QoS используется в Eltex MES по умолчанию?
++ cos-dscp
+- dscp only
+- cos only
+- untrusted
+= По умолчанию настроено доверие cos/dscp: если пакет имеет IP-заголовок, применяется DSCP, если L2-пакет — CoS [citation:10].
+
+Вопрос: Какая команда в Eltex MES показывает соответствие DSCP выходным очередям?
++ show qos map dscp-queue
+- show qos dscp map
+- display qos queue
+- show dscp-queue mapping
+= show qos map dscp-queue выводит таблицу соответствия значений DSCP (0-63) выходным очередям (0-7) [citation:10].
+
+Вопрос: Какая команда в Eltex MES изменяет соответствие DSCP выходной очереди?
++ qos map dscp-queue
+- qos dscp-queue map
+- set qos dscp
+- qos queue dscp
+= qos map dscp-queue <dscp-list> to <queue number> позволяет переназначить DSCP-значения на конкретную выходную очередь [citation:10].
+
+Вопрос: Сколько выходных очередей QoS поддерживается на Eltex MES?
++ 8
+- 4
+- 16
+- 2
+= Коммутаторы Eltex MES поддерживают 8 выходных очередей. По умолчанию все очереди работают по механизму Strict Priority, а базовая организация — FIFO [citation:10].
+
+Вопрос: Какая команда в Eltex MES показывает соответствие CoS выходным очередям?
++ show qos interface queuing
+- show qos cos-queue
+- display cos mapping
+- show cos queue
+= show qos interface queuing выводит таблицу Cos-queue map: значения CoS (0-7) и соответствующие им очереди [citation:10].
+
+# Eltex MES CLI - Зеркалирование (SPAN)
+Вопрос: Какая команда в Eltex MES настраивает зеркалирование порта?
++ port monitor
+- mirror port
+- span source
+- monitor session
+= В режиме интерфейса команда port monitor <источник> настраивает контролирующий порт для приема копий трафика с указанного порта или VLAN [citation:12].
+
+Вопрос: Можно ли в Eltex MES использовать один и тот же порт одновременно как контролирующий и контролируемый для SPAN?
++ Нет, порт не может быть одновременно источником и назначением
+- Да, это поддерживается
+- Только для VLAN-трафика
+- Только в режиме RSPAN
+= К контролирующему порту применяется ограничение: он не может быть контролирующим и контролируемым одновременно [citation:12].
+
+Вопрос: Какая команда в Eltex MES настраивает зеркалирование трафика целого VLAN на порт?
++ port monitor vlan
+- monitor vlan
+- span vlan
+- mirror vlan
+= В примере настройки SPAN: port monitor vlan 3 на контролирующем порту позволяет зеркалировать трафик VLAN 3 [citation:12].
+
+Вопрос: Какое требование к IP-интерфейсу контролирующего порта при настройке SPAN в Eltex MES?
++ IP-интерфейс должен отсутствовать
+- IP-интерфейс обязателен
+- IP-интерфейс должен быть в том же VLAN
+- IP-интерфейс должен быть в management VLAN
+= Для контролирующего порта SPAN IP-интерфейс должен отсутствовать. Также на порту должен быть выключен GVRP [citation:12].
+
+# Eltex MES CLI - Безопасность (Dot1X / Port Security)
+Вопрос: Какая команда в Eltex MES включает аутентификацию 802.1X на порту?
++ dot1x port-control auto
+- dot1x enable
+- dot1x auth on
+- dot1x auto
+= В режиме интерфейса команда dot1x port-control auto включает 802.1X аутентификацию на порту [citation:7].
+
+Вопрос: В каком режиме Port Security возможно совместное использование с Dot1X на Eltex MES23xx/33xx?
++ max-addresses
+- discard
+- protect
+- restrict
+= Совместное использование Dot1X и Port Security возможно только в режиме max-addresses, так как этот режим не блокирует изучение MAC-адресов, необходимое для 802.1X [citation:7].
+
+Вопрос: Какая команда в Eltex MES задает максимальное количество MAC-адресов на порту для Port Security?
++ port security max
+- port security limit
+- switchport port-security maximum
+- mac limit
+= Команда port security max <число> устанавливает лимит MAC-адресов. В примере: port security max 2 [citation:7].
+
+Вопрос: Какая команда в Eltex MES задает режим Port Security?
++ port security mode
+- port security type
+- switchport port-security mode
+- security mode
+= В примере совместной работы с Dot1X: port security mode max-addresses. Также доступен режим discard [citation:7].
+
+Вопрос: Какая команда в Eltex MES показывает таблицу MAC-адресов?
++ show mac address-table
+- show mac table
+- display mac-address
+- show fdb
+= show mac address-table выводит MAC-адреса, VLAN и порты, на которых они изучены [citation:7].
+
+# Eltex MES CLI - Обновление ПО и обслуживание
+Вопрос: Какая команда в Eltex MES загружает файл прошивки с TFTP-сервера?
++ copy tftp
+- firmware update
+- system upgrade
+- load image
+= Для обновления ПО через CLI используется загрузка файла с TFTP-сервера. После загрузки необходимо выполнить reload для активации [citation:9].
+
+Вопрос: Какая команда в Eltex MES перезагружает коммутатор?
++ reload
+- reboot
+- restart
+- reset
+= Команда reload выполняет перезагрузку устройства. После обновления прошивки это необходимо для активации новой версии [citation:9].
+
+Вопрос: Какие настройки последовательного порта используются для подключения к консоли Eltex MES?
++ 115200 bps, 8N1, без flow control
+- 9600 bps, 8N1, hardware flow control
+- 115200 bps, 7E1, software flow control
+- 38400 bps, 8N1, no parity
+= При подключении через консоль: скорость 115200 bps, 8 data bits, 1 stop bit, no parity, flow control отключен, эмуляция VT100 [citation:9].
+
+Вопрос: Какая команда в Eltex MES показывает статус линка и скорость для интерфейса?
++ show interface
+- show ip interface
+- display link
+- show port status
+= show interface <интерфейс> выводит состояние (up/down), скорость, дуплекс и другую информацию о порте.
+# Eltex MES - OSPF
+Вопрос: Какая команда в Eltex MES создает процесс OSPF с идентификатором 1?
++ router ospf 1
+- ospf process 1
+- ip ospf 1
+- enable ospf 1
+= В режиме глобальной конфигурации router ospf 1 запускает процесс OSPF. Для настройки OSPFv3 используется ipv6 router ospf 1 [citation:5].
+
+Вопрос: Какая команда в Eltex MES настраивает Router ID для OSPF?
++ router-id 5.5.5.5
+- ospf router-id 5.5.5.5
+- id router 5.5.5.5
+- set router-id 5.5.5.5
+= В режиме конфигурации процесса OSPF команда router-id 5.5.5.5 задает идентификатор маршрутизатора .
+
+Вопрос: Какая команда в Eltex MES добавляет сеть в процесс OSPF?
++ network 10.10.10.5 area 0
+- ospf network 10.10.10.5 area 0
+- add network 10.10.10.5 area 0
+- route ospf 10.10.10.5 area 0
+= Команда network <адрес> area <идентификатор> объявляет сеть в OSPF. Обратите внимание: используется IP-адрес интерфейса, а не подсеть с маской .
+
+Вопрос: Какая команда в Eltex MES показывает OSPF-соседей?
++ show ip ospf neighbor
+- show ospf neighbors
+- display ospf neighbor
+- show ip neighbors ospf
+= show ip ospf neighbor выводит список соседей, их состояние и интерфейсы .
+
+Вопрос: Какая команда в Eltex MES показывает базу LSDB?
++ show ip ospf database
+- show ospf lsdb
+- display ospf database
+- show ip database ospf
+= show ip ospf database отображает содержимое базы данных состояния каналов (Link State Database) .
+
+# Eltex MES - BGP
+Вопрос: Что необходимо для использования BGP на коммутаторах Eltex MES23xx/33xx?
++ Приобрести лицензию, привязанную к серийному номеру устройства
+- Включить BGP командой license bgp enable
+- BGP доступен по умолчанию без ограничений
+- Установить дополнительный модуль расширения
+= Функционал BGP на MES23xx/33xx предоставляется по лицензии. Лицензия привязана к серийному номеру устройства [citation:6][citation:17][citation:23].
+
+Вопрос: Какая команда в Eltex MES загружает файл лицензии на коммутатор?
++ boot license <source_url>
+- license install <source_url>
+- load license <source_url>
+- import license <source_url>
+= Команда boot license <source_url> загружает лицензию. После этого необходимо выполнить write и reload [citation:17][citation:23].
+
+Вопрос: Какая команда в Eltex MES проверяет активацию лицензии после перезагрузки?
++ show license
+- show boot license
+- display license
+- license status
+= show license отображает статус установленных лицензий [citation:17][citation:23].
+
+Вопрос: Какая команда в Eltex MES запускает процесс BGP с номером автономной системы 64701?
++ router bgp 64701
+- bgp 64701
+- enable bgp 64701
+- router bgp as 64701
+= В режиме глобальной конфигурации router bgp <AS> запускает процесс BGP [citation:6][citation:16].
+
+Вопрос: Какая команда в Eltex MES настраивает BGP-соседа?
++ neighbor 3.0.0.1 remote-as 64700
+- bgp neighbor 3.0.0.1 as 64700
+- neighbor 3.0.0.1 as 64700
+- set neighbor 3.0.0.1 remote-as 64700
+= Команда neighbor <IP> remote-as <AS> определяет BGP-соседа и его автономную систему [citation:16].
+
+Вопрос: Для чего используется команда next-hop-self в BGP на Eltex MES?
++ Для подмены атрибута NEXT_HOP на локальный адрес маршрутизатора
+- Для сброса BGP-сессии
+- Для включения мультикаст-маршрутизации
+- Для фильтрации входящих маршрутов
+= next-hop-self используется при приеме маршрута от eBGP-соседа и дальнейшей отправке внутри AS другим iBGP-соседям [citation:6][citation:16].
+
+Вопрос: Какая команда в Eltex MES показывает таблицу BGP-маршрутов?
++ show ip bgp
+- show bgp table
+- display bgp routes
+- show route bgp
+= show ip bgp выводит таблицу BGP-маршрутов. show ip bgp neighbor показывает информацию о соседях [citation:16].
+
+# Eltex MES - Port-Channel и LACP
+Вопрос: Какая команда в Eltex MES настраивает статическую группу Port-Channel?
++ channel-group 1 mode on
+- channel-group 1 mode active
+- port-channel 1 static
+- channel-group 1 static
+= channel-group <номер> mode on создает статическую группу (без LACP). Для LACP используется mode auto [citation:3][citation:21].
+
+Вопрос: Какая команда в Eltex MES настраивает LACP-группу?
++ channel-group 1 mode auto
+- channel-group 1 mode on
+- lacp group 1
+- port-channel 1 lacp
+= channel-group <номер> mode auto добавляет порт в LACP-группу в режиме active [citation:3][citation:21].
+
+Вопрос: Какая команда в Eltex MES позволяет порту оставаться в LACP-группе даже при отсутствии LACP PDU от встречной стороны?
++ lacp force-up
+- lacp force
+- lacp ignore
+- lacp bypass
+= По умолчанию функция отключена. Команда lacp force-up в режиме интерфейса позволяет порту не выпадать из LACP при отсутствии PDU [citation:3][citation:21].
+
+Вопрос: Какая команда в Eltex MES показывает статус LACP для интерфейса te1/0/23?
++ show lacp te1/0/23
+- show lacp interface te1/0/23
+- display lacp te1/0/23
+- show lacp status te1/0/23
+= show lacp <интерфейс> выводит параметры LACP (Actor/Partner), статистику PDU и состояние протокола [citation:3][citation:21].
+
+Вопрос: Какая рекомендация по настройке скорости на Port-Channel в Eltex MES?
++ Предварительно настроить скорость на Port-Channel в зависимости от типа портов (например, speed 10000 для tengigabitethernet)
+- Скорость настраивается автоматически
+- Скорость настраивается только на физических портах
+- Port-Channel не поддерживает настройку скорости
+= Рекомендуется предварительно настроить скорость на Port-Channel, если в группе используются порты tengigabitethernet [citation:3].
+
+# Eltex MES - QoS
+Вопрос: Сколько выходных очередей QoS поддерживается на Eltex MES?
++ 8
+- 4
+- 16
+- 2
+= Коммутаторы Eltex MES поддерживают 8 выходных очередей. По умолчанию все очереди работают по механизму Strict Priority .
+
+Вопрос: Какая команда в Eltex MES показывает текущий режим QoS?
++ show qos
+- show qos config
+- display qos
+- show qos mode
+= show qos выводит текущий режим (Basic mode), тип доверия (например, dscp) и другую информацию .
+
+Вопрос: Какая команда в Eltex MES показывает соответствие DSCP выходным очередям?
++ show qos map dscp-queue
+- show qos dscp map
+- display qos dscp-queue
+- show dscp queue
+= show qos map dscp-queue выводит таблицу соответствия значений DSCP (0-63) выходным очередям (0-7) .
+
+Вопрос: Какая команда в Eltex MES изменяет соответствие DSCP выходной очереди?
++ qos map dscp-queue <dscp-list> to <queue>
+- qos dscp-queue map <dscp-list> to <queue>
+- set qos dscp <dscp-list> queue <queue>
+- qos queue dscp <queue> <dscp-list>
+= qos map dscp-queue <dscp-list> to <queue number> позволяет переназначить DSCP-значения на конкретную выходную очередь .
+
+Вопрос: Какой режим QoS позволяет добавлять DSCP, CoS и устанавливать выходную очередь для входящего трафика?
++ qos advanced
+- qos basic
+- qos extended
+- qos full
+= Функционал добавления DSCP/CoS и установки выходной очереди работает только в режиме qos advanced [citation:20].
+
+Вопрос: Какая команда в Eltex MES включает расширенный режим QoS?
++ qos advanced
+- qos enable advanced
+- qos mode advanced
+- set qos advanced
+= Команда qos advanced в глобальной конфигурации включает расширенный функционал QoS. При этом выводится предупреждение о потере текущих настроек QoS .
+
+Вопрос: Какая команда в Eltex MES настраивает доверие только DSCP в расширенном режиме?
++ qos advanced-mode trust dscp
+- qos trust dscp
+- qos advanced trust dscp
+- qos mode trust dscp
+= qos advanced-mode trust dscp указывает коммутатору доверять исключительно значению DSCP в IP-пакетах .
+
+# Eltex MES - Selective QinQ
+Вопрос: Что позволяет делать функция Selective QinQ на Eltex MES?
++ Добавлять внешний SPVLAN на основе правил фильтрации по внутренним VLAN (Customer VLAN)
+- Шифровать трафик между VLAN
+- Автоматически создавать VLAN на всех портах
+- Балансировать нагрузку между VLAN
+= Selective Q-in-Q позволяет на основе правил фильтрации по номерам внутренних VLAN добавлять внешний SPVLAN, подменять Customer VLAN или запрещать прохождение трафика [citation:7].
+
+Вопрос: Какая команда в Eltex MES добавляет метку SPVLAN 30 для входящего трафика на интерфейсе?
++ selective-qinq list ingress add_vlan 30
+- qinq add vlan 30
+- selective-qinq add spvlan 30
+- qinq ingress add 30
+= selective-qinq list ingress add_vlan 30 добавляет внешнюю метку 30 для входящего трафика (правило по умолчанию, применяется ко всем пакетам, к которым не применены другие правила) [citation:7].
+
+Вопрос: Какая команда в Eltex MES разрешает пропустить VLAN 31 без изменения в Selective QinQ?
++ selective-qinq list ingress permit ingress_vlan 31
+- selective-qinq allow vlan 31
+- selective-qinq permit 31
+- qinq permit vlan 31
+= selective-qinq list ingress permit ingress_vlan 31 создает исключение: VLAN 31 проходит без добавления метки [citation:7].
+
+Вопрос: Какая команда в Eltex MES выполняет перемаркировку VLAN 856 в VLAN 3 на входе?
++ selective-qinq list ingress override_vlan 3 ingress_vlan 856
+- selective-qinq change vlan 856 to 3
+- selective-qinq replace 856 3
+- qinq override 856 3
+= selective-qinq list ingress override_vlan 3 ingress_vlan 856 заменяет VLAN 856 на VLAN 3 для входящего трафика [citation:7].
+
+Вопрос: Какое ограничение существует при наличии правил Selective QinQ на интерфейсе Eltex MES?
++ Запрещается включение функции логирования широковещательного шторма
+- Запрещается использование LACP
+- Запрещается настройка QoS
+- Запрещается использование STP
+= Наличие хотя бы одного правила Selective Q-in-Q на интерфейсе запрещает включение функции логирования широковещательного шторма на этом интерфейсе [citation:7].
+
+# Eltex MES - STP
+Вопрос: Какая команда в Eltex MES устанавливает режим работы STP как RSTP?
++ spanning-tree mode rstp
+- stp mode rstp
+- spanning-tree rstp
+- set stp rstp
+= spanning-tree mode rstp устанавливает режим RSTP. По умолчанию на Eltex MES используется RSTP [citation:10].
+
+Вопрос: Какая команда в Eltex MES настраивает максимальное время жизни BPDU (Max Age)?
++ spanning-tree max-age <6-40>
+- stp max-age <6-40>
+- spanning-tree maxage <6-40>
+- set stp max-age <6-40>
+= spanning-tree max-age задает интервал Max Age. При большом количестве коммутаторов в кольце (более 20 от Root Bridge) требуется увеличение этого параметра .
+
+Вопрос: Какая команда в Eltex MES настраивает forward-time для STP?
++ spanning-tree forward-time <4-30>
+- stp forward-time <4-30>
+- spanning-tree forward <4-30>
+- set stp forward-time <4-30>
+= spanning-tree forward-time задает задержку пересылки. Необходимо соблюдение условия: 2*(Forward-Delay - 1) >= Max-Age >= 2*(Hello-Time + 1) .
+
+Вопрос: Какая команда в Eltex MES настраивает max-hops для MSTP?
++ spanning-tree mst max-hops <1-40>
+- stp mst max-hops <1-40>
+- spanning-tree max-hops <1-40>
+- set mst max-hops <1-40>
+= spanning-tree mst max-hops задает максимальное количество транзитных участков для BPDU в MSTP [citation:10].
+
+# Eltex MES - Прочее
+Вопрос: Какая команда в Eltex MES переходит в режим создания VLAN?
++ vlan database
+- vlan configure
+- vlan mode
+- edit vlan
+= vlan database входит в режим конфигурации VLAN, где командой vlan <номер> создаются VLAN [citation:8].
+
+Вопрос: Какая команда в Eltex MES добавляет trunk-порту разрешенные VLAN 2 и 3?
++ switchport trunk allowed vlan add 2,3
+- switchport trunk vlan 2,3
+- trunk allowed vlan 2,3
+- switchport allowed vlan 2,3
+= switchport trunk allowed vlan add <список> добавляет VLAN в список разрешенных на trunk-порту .
+
+Вопрос: Какая команда в Eltex MES делает default-vlan (native VLAN) тегированным на trunk-порту?
++ switchport default-vlan tagged
+- switchport native-vlan tagged
+- switchport trunk native tagged
+- switchport default tagged
+= switchport default-vlan tagged включает тегирование native VLAN на trunk-порту. Полезно для безопасности .
+
+Вопрос: Какая команда в Eltex MES сохраняет текущую конфигурацию?
++ write
+- save
+- copy run start
+- commit
+= Команда write сохраняет текущую конфигурацию в память устройства .
+
+Вопрос: Какая команда в Eltex MES показывает текущую конфигурацию интерфейса?
++ show running-config interface <интерфейс>
+- show interface config <интерфейс>
+- display running-config <интерфейс>
+- show config interface <интерфейс>
+= show running-config interface <интерфейс> выводит текущую конфигурацию конкретного интерфейса .
+
+Вопрос: Какая команда в Eltex MES переходит в режим конфигурации интерфейса?
++ interface GigabitEthernet1/0/1
+- configure interface gi1/0/1
+- edit interface gi1/0/1
+- set interface gi1/0/1
+= interface <тип><номер> входит в режим конфигурации интерфейса. Для диапазона используется interface range .
+
+Вопрос: Какая команда в Eltex MES настраивает порт в режиме access?
++ switchport mode access
+- port mode access
+- switchport access
+- set port access
+= switchport mode access переводит порт в режим access (нетегированный трафик одного VLAN) .
+
+Вопрос: Какая команда в Eltex MES назначает access-порту VLAN 2?
++ switchport access vlan 2
+- switchport vlan 2
+- port access vlan 2
+- set vlan 2
+= switchport access vlan 2 назначает VLAN 2 для нетегированного трафика на access-порту .
+# BGP - Теория
+Вопрос: Какой тип маршрутизации представляет собой BGP?
++ Векторный (Path Vector)
+- Дистанционно-векторный (Distance Vector)
+- Состояния каналов (Link State)
+- Гибридный
+= BGP — это протокол векторного типа (Path Vector). Он не считает метрику, а анализирует атрибуты пути (например, AS-Path) для выбора маршрута.
+
+Вопрос: Какой атрибут BGP в типичном случае (AS_SEQUENCE) позволяет определить, из какой автономной системы (AS) пришел маршрут?
++ AS_PATH (самый правый AS в списке)
+- ORIGIN
+- NEXT_HOP
 - MED
+= AS_PATH — это обязательный атрибут. При передаче маршрута между AS каждая новая AS добавляет свой номер в начало списка. Самый правый AS в AS_PATH — это AS, где маршрут зародился [citation:3].
 
-Вопрос: Что такое MPLS?
-+ Технология коммутации по меткам
+Вопрос: Что на самом деле означает атрибут ORIGIN в BGP?
++ Как маршрут попал в BGP (IGP, EGP или Incomplete)
+- Номер автономной системы, где зародился маршрут
+- IP-адрес следующего прыжка
+- Приоритет маршрута
+= Вопреки названию, ORIGIN не хранит номер AS. Он показывает источник происхождения маршрута: IGP (анонсирован через network), EGP (устаревший) или Incomplete (редистрибут) [citation:3].
+
+Вопрос: Что такое атрибут Local Preference в BGP?
++ Указывает предпочтительный путь выхода из автономной системы
+- Указывает предпочтительный путь входа в автономную систему
+- Определяет длину AS-Path
+- Определяет вес маршрута
+= Local Preference сообщает маршрутизаторам внутри AS, какой путь выхода из AS является предпочтительным. Чем выше значение, тем лучше.
+
+Вопрос: Что означает атрибут NEXT_HOP в BGP?
++ IP-адрес следующего маршрутизатора для достижения сети назначения
+- MAC-адрес следующего интерфейса
+- Номер порта следующего устройства
+- Идентификатор VLAN
+= NEXT_HOP указывает IP-адрес, на который нужно отправить пакет, чтобы достичь анонсируемой сети. Если маршрут получен от eBGP-соседа, NEXT_HOP по умолчанию — это IP-адрес интерфейса этого соседа.
+
+Вопрос: Для чего используется команда next-hop-self в BGP?
++ Для подмены NEXT_HOP на локальный адрес маршрутизатора при передаче маршрутов iBGP-соседям
+- Для сброса BGP-сессии
+- Для включения мультикаст-маршрутизации
+- Для фильтрации входящих маршрутов
+= При получении маршрута от eBGP-соседа и передаче его внутри AS (iBGP-соседям) используется next-hop-self, чтобы iBGP-соседи отправляли трафик через этого пограничного маршрутизатора, а не через внешний IP [citation:1].
+
+Вопрос: В чем разница между eBGP и iBGP?
++ eBGP работает между разными AS, iBGP — внутри одной AS
+- eBGP быстрее, iBGP медленнее
+- iBGP использует TCP, eBGP — UDP
+- eBGP только для IPv4, iBGP для IPv6
+= eBGP (External BGP) используется для обмена маршрутами между автономными системами. iBGP (Internal BGP) используется для распространения внешних маршрутов внутри одной AS.
+
+Вопрос: Какая проблема существует при использовании iBGP в «полносвязной» топологии (full mesh)?
++ Каждый маршрутизатор должен иметь сессию с каждым другим, что плохо масштабируется
+- iBGP не поддерживает IPv6
+- iBGP требует шифрования
+- iBGP не передает атрибуты
+= По правилам BGP, маршрут, полученный от iBGP-соседа, не передается другим iBGP-соседям (правило расщепления горизонта). Поэтому нужна либо полная сетка сессий, либо Route Reflector / Confederation.
+
+Вопрос: Что такое Route Reflector (RR) в BGP?
++ Устройство, которое отражает маршруты между iBGP-соседями, устраняя необходимость полной сетки
+- Устройство для шифрования BGP
+- Устройство для балансировки нагрузки
+- Устройство для фильтрации трафика
+= Route Reflector решает проблему масштабирования iBGP. Он принимает маршруты от клиентов и отражает их другим клиентам, нарушая правило расщепления горизонта.
+
+Вопрос: Что означает атрибут AS-Path с повторяющимся номером AS (например, 65001 65002 65003 65002)?
++ Маршрут содержит петлю и будет отброшен
+- Маршрут является наилучшим
+- Маршрут требует балансировки
+- Маршрут предназначен для резервирования
+= Механизм предотвращения петель в BGP: если маршрутизатор видит свой AS в AS-Path, он отбрасывает такой маршрут.
+
+Вопрос: Что такое BGP Community?
++ Метка для группировки маршрутов и применения политик
+- Тип IP-адреса
 - Протокол шифрования
 - Метод сжатия трафика
-- Стандарт Wi-Fi
+= Community — это необязательный транзитивный атрибут. Он позволяет помечать маршруты и применять к ним одинаковые политики (фильтрация, изменение атрибутов) на разных маршрутизаторах.
 
-Вопрос: В чем основная концепция SD-WAN?
-+ Централизованное управление WAN-каналами и маршрутизацией через контроллер
-- Полный отказ от маршрутизаторов
-- Использование только MPLS
-- Замена коммутаторов на виртуальные
+Вопрос: Что произойдет, если BGP-маршрутизатор получит два маршрута к одной сети с одинаковыми атрибутами?
++ Может быть выполнена балансировка нагрузки (ECMP), если включена
+- Будет выбран первый пришедший
+- Оба маршрута будут отброшены
+- Будет выбран маршрут с наибольшим весом
+= Если все атрибуты равны (Weight, LocalPref, AS-Path, MED и т.д.), BGP может установить несколько путей в таблицу маршрутизации для балансировки (при включенной функции multipath).
 
-# Вендоры и CLI
-Вопрос: Какая команда в Cisco IOS показывает текущую конфигурацию?
-+ show running-config
-- display current-configuration
-- show config
-- get config
-
-Вопрос: Какая команда в Huawei VRP сохраняет текущую конфигурацию в память?
-+ save
-- write memory
-- copy running-config startup-config
-- commit
-
-Вопрос: Какая команда в Cisco IOS показывает таблицу маршрутизации?
-+ show ip route
-- display ip routing-table
-- route print
-- show route
-
-Вопрос: Какая команда в Huawei VRP показывает состояние интерфейсов?
-+ display interface
-- show interfaces
-- show ip interface
-- display ip interface
-
-# Мониторинг и эксплуатация
-Вопрос: Какая операция SNMP используется для отправки уведомления от устройства на сервер мониторинга?
-+ Trap
-- Get
-- Set
-- Walk
-
-Вопрос: Что такое NetFlow?
-+ Технология сбора статистики по IP-трафику
+# MPLS - Теория
+Вопрос: Что такое MPLS?
++ Технология коммутации по меткам, которая используется для ускорения и управления трафиком
+- Протокол шифрования
 - Протокол маршрутизации
-- Тип VPN
-- Стандарт Wi-Fi
+- Метод сжатия данных
+= MPLS (Multiprotocol Label Switching) — это технология, которая добавляет короткие метки к пакетам. Коммутаторы/маршрутизаторы используют эти метки для быстрой пересылки без анализа IP-заголовка на каждом устройстве.
 
-Вопрос: На какой порт обычно отправляются Syslog-сообщения?
-+ UDP 514
-- TCP 514
-- UDP 161
-- TCP 443
+Вопрос: Что такое LSR в MPLS?
++ Label Switch Router — маршрутизатор, который коммутирует пакеты по меткам
+- Link State Router — маршрутизатор состояния каналов
+- Local Service Router — локальный сервисный маршрутизатор
+- Label Service Router — сервисный маршрутизатор меток
+= LSR — это устройство в MPLS-сети, которое читает метку, ищет её в таблице и пересылает пакет с новой меткой. P-маршрутизаторы (Provider) в центре сети являются LSR.
 
-Вопрос: Какой протокол используется для синхронизации времени на сетевом оборудовании?
-+ NTP
-- SNMP
-- Syslog
-- DNS
+Вопрос: Что такое LER в MPLS?
++ Label Edge Router — маршрутизатор на границе MPLS-сети
+- Local Edge Router — локальный граничный маршрутизатор
+- Label End Router — конечный маршрутизатор
+- Link Edge Router — граничный маршрутизатор каналов
+= LER — это пограничное устройство, которое добавляет метку при входе в MPLS-сеть (ingress) или удаляет её при выходе (egress). PE-маршрутизаторы являются LER.
 
-# Wi-Fi (802.11)
-Вопрос: Какие стандарты Wi-Fi работают в диапазоне 5 ГГц?
-+ 802.11a, 802.11ac, 802.11ax
-- 802.11b, 802.11g
-- 802.11n (только)
-- 802.11b, 802.11g, 802.11n
+Вопрос: Что такое LSP в MPLS?
++ Label Switched Path — путь, по которому пакет проходит через MPLS-сеть на основе меток
+- Link State Protocol — протокол состояния каналов
+- Local Switching Path — локальный путь коммутации
+- Label Service Protocol — протокол сервиса меток
+= LSP — это туннель, построенный из последовательности LSR. Каждый LSR на пути меняет входящую метку на исходящую в соответствии с таблицей.
 
+Вопрос: Что такое Penultimate Hop Popping (PHP) в MPLS?
++ Предпоследний маршрутизатор удаляет внешнюю метку перед передачей пакета последнему маршрутизатору
+- Последний маршрутизатор удаляет все метки
+- Первый маршрутизатор добавляет метку
+- Каждый маршрутизатор добавляет метку
+= PHP используется для оптимизации: предпоследний LSR (penultimate) снимает транспортную метку, чтобы последний маршрутизатор (egress LER) не тратил ресурсы на её обработку.
+
+Вопрос: Что такое LDP?
++ Label Distribution Protocol — протокол для распространения меток между LSR
+- Link Distribution Protocol — протокол распределения каналов
+- Label Data Protocol — протокол данных меток
+- Local Distribution Protocol — локальный протокол распределения
+= LDP — это протокол сигнализации, который используется для обмена метками между MPLS-маршрутизаторами и построения LSP.
+
+Вопрос: Какая метка в MPLS зарезервирована для Implicit Null?
++ 3
+- 0
+- 1
+- 2
+= Метка со значением 3 называется Implicit Null. Она используется для PHP: предпоследний маршрутизатор получает эту метку и понимает, что должен снять метку перед отправкой пакета дальше [citation:4].
+
+Вопрос: Что такое VRF в контексте MPLS L3VPN?
++ Virtual Routing and Forwarding — изоляция таблиц маршрутизации на одном устройстве
+- Virtual Redundancy Framework — виртуальный фреймворк резервирования
+- Variable Route Filter — фильтр переменных маршрутов
+- Virtual Route Forwarding — виртуальная пересылка маршрутов
+= VRF позволяет на одном PE-маршрутизаторе создавать несколько независимых таблиц маршрутизации, чтобы клиенты с одинаковыми IP-адресами не конфликтовали.
+
+Вопрос: Что такое PE-маршрутизатор в MPLS L3VPN?
++ Provider Edge — пограничный маршрутизатор провайдера, который подключен к клиенту и выполняет функции VPN
+- Provider Core — маршрутизатор ядра провайдера
+- Customer Edge — пограничный маршрутизатор клиента
+- Public Edge — публичный пограничный маршрутизатор
+= PE (Provider Edge) — это устройство на границе сети провайдера, которое знает о VPN-сервисах, хранит VRF и выполняет маршрутизацию между клиентскими сайтами.
+
+Вопрос: Что такое CE-маршрутизатор в MPLS L3VPN?
++ Customer Edge — устройство на стороне клиента, которое не знает о MPLS-сети провайдера
+- Core Edge — граничный маршрутизатор ядра
+- Cloud Edge — граничный маршрутизатор облака
+- Carrier Edge — граничный маршрутизатор оператора
+= CE (Customer Edge) — это оборудование клиента. Оно не участвует в MPLS и не знает о VPN-инфраструктуре провайдера. CE просто передает IP-пакеты на PE [citation:4][citation:8].
+
+Вопрос: Что такое P-маршрутизатор в MPLS-сети?
++ Provider Core — маршрутизатор ядра, который только коммутирует по меткам и не знает о VPN
+- Provider Edge — пограничный маршрутизатор провайдера
+- Public Router — публичный маршрутизатор
+- Private Router — приватный маршрутизатор
+= P (Provider) — это транзитный маршрутизатор в ядре MPLS. Он не хранит информацию о VPN-клиентах. Его задача — быстро пересылать пакеты на основе транспортных меток [citation:4].
+
+Вопрос: Зачем нужна транспортная метка в MPLS L3VPN?
++ Для доставки пакета от входного PE до выходного PE через ядро сети
+- Для идентификации клиента
+- Для шифрования данных
+- Для балансировки нагрузки
+= В L3VPN используются две метки: транспортная (внешняя) для доставки пакета через ядро к нужному PE, и сервисная (внутренняя) для идентификации VRF на выходном PE.
+
+Вопрос: Зачем нужна сервисная метка в MPLS L3VPN?
++ Чтобы выходной PE-маршрутизатор понял, к какому VRF относится пакет
+- Для доставки пакета через ядро
+- Для шифрования данных
+- Для сжатия данных
+= Сервисная (внутренняя) метка позволяет PE-маршрутизатору определить, в какую таблицу VRF нужно передать пакет после снятия транспортной метки.
+
+Вопрос: Что такое MP-BGP в контексте MPLS L3VPN?
++ Multiprotocol BGP — расширение BGP для передачи VPN-маршрутов (VPNv4)
+- Multi-Path BGP — BGP с балансировкой
+- Multi-Protocol BGP — BGP для IPv4 и IPv6
+- Multi-Peer BGP — BGP с несколькими пирами
+= MP-BGP (Multiprotocol BGP) позволяет передавать маршруты для разных адресных семейств, включая VPNv4 (используется в MPLS L3VPN) и VPNv6.
+
+Вопрос: Что такое Route Distinguisher (RD) в MPLS L3VPN?
++ Идентификатор, который делает VPN-маршруты уникальными на PE-маршрутизаторе
+- Идентификатор маршрутизатора
+- Идентификатор VLAN
+- Идентификатор интерфейса
+= RD добавляется к IPv4-префиксу, чтобы сформировать VPNv4-маршрут. Это позволяет PE-маршрутизатору различать одинаковые IP-префиксы от разных клиентов.
+
+Вопрос: Что такое Route Target (RT) в MPLS L3VPN?
++ Атрибут, который определяет, в какие VRF импортировать маршруты
+- Идентификатор маршрутизатора
+- Метка MPLS
+- Адрес следующего прыжка
+= Route Target — это расширенное BGP-сообщество. Оно используется для управления импортом и экспортом маршрутов между VRF. PE-маршрутизатор импортирует маршрут в VRF, если RT маршрута совпадает с import RT этого VRF.
+
+# Eltex MES - OSPFv3 (IPv6)
+Вопрос: Какая команда в Eltex MES глобально включает маршрутизацию IPv6?
++ ipv6 unicast-routing
+- ipv6 routing
+- enable ipv6
+- ipv6 enable
+= Команда ipv6 unicast-routing в глобальной конфигурации обязательна для работы OSPFv3 и маршрутизации IPv6-трафика [citation:2].
+
+Вопрос: Какая команда в Eltex MES запускает процесс OSPFv3?
++ ipv6 router ospf 1
+- router ospf 1
+- ipv6 ospf 1
+- router ipv6 ospf 1
+= ipv6 router ospf 1 запускает процесс OSPFv3. Для OSPFv2 (IPv4) используется router ospf 1 [citation:2].
+
+Вопрос: Какая команда в Eltex MES добавляет IPv6-интерфейс в зону OSPFv3?
++ ipv6 ospf 1 area 0.0.0.46
+- ipv6 ospf area 0.0.0.46
+- ospf ipv6 1 area 0.0.0.46
+- ipv6 ospf 1 area 46
+= Команда в режиме интерфейса VLAN: ipv6 ospf 1 area <ID>. Идентификатор зоны может быть в формате 0.0.0.46 [citation:2].
+
+Вопрос: Какая команда в Eltex MES показывает соседей OSPFv3?
++ show ipv6 ospf neighbor
+- show ospf neighbor
+- show ip ospf neighbor
+- display ipv6 ospf neighbor
+= show ipv6 ospf neighbor выводит состояние соседства для OSPFv3. Для OSPFv2 используется show ip ospf neighbor [citation:2].
+
+Вопрос: Какая команда в Eltex MES показывает таблицу маршрутизации IPv6?
++ show ipv6 route
+- show ip route
+- show route ipv6
+- display ipv6 route
+= show ipv6 route отображает IPv6-маршруты, включая изученные через OSPFv3 [citation:2].
+
+# Eltex MES - Route-Map (BGP и PBR)
+Вопрос: Какая команда в Eltex MES создает Route-Map с именем TEST и действием permit?
++ route-map TEST permit
+- route-map TEST allow
+- create route-map TEST permit
+- route-map permit TEST
+= route-map <name> [permit|deny] создает Route-Map. Permit означает, что маршруты, подходящие под условия, будут обработаны (и к ним применятся set-команды) [citation:13].
+
+Вопрос: Какая команда в Eltex MES внутри Route-Map задает соответствие по IP-префиксу?
++ match ip address prefix-list <name>
+- match ip prefix <name>
+- match prefix-list <name>
+- match ip prefix-list <name>
+= match ip address prefix-list <name> проверяет, соответствует ли IP-адрес маршрута указанному prefix-list [citation:13].
+
+Вопрос: Какая команда в Eltex MES внутри Route-Map добавляет номер AS в начало AS-Path?
++ set as-path prepend <as_number>
+- set as-path add <as_number>
+- set as-path insert <as_number>
+- set as-path append <as_number>
+= set as-path prepend <as_number> добавляет указанный AS-номер в начало атрибута AS-Path при анонсировании маршрута [citation:13].
+
+Вопрос: Какая команда в Eltex MES внутри Route-Map изменяет атрибут next-hop?
++ set ip next-hop <ip_address>
+- set next-hop <ip_address>
+- set ip next-hop-address <ip_address>
+- set next-hop ip <ip_address>
+= set ip next-hop <ip_address> изменяет NEXT_HOP для выбранных маршрутов [citation:13].
+
+Вопрос: Какая команда в Eltex MES внутри Route-Map задает соответствие по атрибуту local-preference?
++ match local-preference <value>
+- match local-pref <value>
+- match preference <value>
+- match localpref <value>
+= match local-preference <value> позволяет выбирать маршруты с определенным значением Local Preference для применения к ним set-команд [citation:13].
+
+# Eltex MES - DHCP Snooping и ARP Inspection
+Вопрос: Какая команда в Eltex MES глобально включает DHCP Snooping?
++ ip dhcp snooping
+- dhcp snooping enable
+- enable dhcp snooping
+- ip dhcp snooping enable
+= ip dhcp snooping в глобальной конфигурации включает механизм защиты от несанкционированных DHCP-серверов [citation:4].
+
+Вопрос: Какая команда в Eltex MES включает DHCP Snooping для конкретного VLAN?
++ ip dhcp snooping vlan <id>
+- ip dhcp snooping interface vlan <id>
+- dhcp snooping vlan <id>
+- ip dhcp snooping enable vlan <id>
+= После глобального включения необходимо активировать DHCP Snooping на VLAN: ip dhcp snooping vlan <id> (или в режиме interface vlan) [citation:4].
+
+Вопрос: Какая команда в Eltex MES делает порт доверенным для DHCP-сервера?
++ port-security-state trusted
+- ip dhcp snooping trust
+- dhcp trust
+- set port trusted
+= port-security-state trusted в режиме интерфейса помечает порт как доверенный. На доверенные порты разрешено отправлять DHCP-ответы (Offer/Ack) [citation:4].
+
+Вопрос: Какая команда в Eltex MES включает ARP Inspection для VLAN?
++ ip arp inspection vlan <id>
+- arp inspection vlan <id>
+- ip arp inspect vlan <id>
+- enable arp inspection vlan <id>
+= ip arp inspection vlan <id> включает проверку ARP-пакетов на основе базы DHCP Snooping для указанного VLAN [citation:4].
+
+Вопрос: Какая команда в Eltex MES показывает базу DHCP Snooping?
++ show ip dhcp snooping
+- show dhcp snooping table
+- show ip dhcp database
+- display dhcp snooping
+= show ip dhcp snooping выводит соответствия IP-MAC-Port-VLAN, изученные через DHCP Snooping [citation:4].
+
+# Eltex MES - IGMP Snooping и MVR
+Вопрос: Какая команда в Eltex MES глобально включает IGMP Snooping?
++ ip igmp snooping
+- igmp snooping enable
+- enable igmp snooping
+- ip igmp snooping global
+= ip igmp snooping включает функцию глобально. После этого ее нужно активировать на конкретных VLAN [citation:7].
+
+Вопрос: Какая команда в Eltex MES включает IGMP Snooping для VLAN 100?
++ ip igmp snooping vlan 100
+- ip igmp snooping interface vlan 100
+- igmp snooping vlan 100
+- ip igmp snooping enable vlan 100
+= ip igmp snooping vlan 100 активирует изучение IGMP-групп в указанном VLAN [citation:7].
+
+Вопрос: Какая команда в Eltex MES создает multicast-профиль с разрешением диапазона групп?
++ ip mcast profile 1
+- mcast profile 1
+- ip multicast profile 1
+- create mcast profile 1
+= ip mcast profile <id> создает профиль. Внутри профиля команды permit и range задают разрешенные multicast-группы [citation:7].
+
+Вопрос: Какая команда в Eltex MES внутри multicast-профиля задает диапазон групп?
++ range 232.0.0.1 232.0.0.5
+- permit range 232.0.0.1 232.0.0.5
+- group 232.0.0.1 232.0.0.5
+- address 232.0.0.1 232.0.0.5
+= range <start> <end> определяет диапазон multicast-адресов, разрешенных в профиле [citation:7].
+
+Вопрос: Какая команда в Eltex MES активирует multicast-профиль?
++ profile active
+- active profile
+- enable profile
+- mcast profile active
+= profile active применяет настройки профиля. Без этой команды профиль не будет работать [citation:7].
+
+Вопрос: Какая команда в Eltex MES включает MVR (Multicast VLAN Registration)?
++ ip igmp snooping multicast-vlan enable
+- mvr enable
+- ip mvr enable
+- igmp snooping mvr enable
+= ip igmp snooping multicast-vlan enable включает функцию MVR, позволяющую передавать multicast-трафик из одной VLAN клиентам в других VLAN [citation:7][citation:12].
+
+Вопрос: Какая команда в Eltex MES привязывает multicast-профиль к MVR VLAN?
++ ip igmp snooping multicast-vlan profile 1
+- mvr profile 1
+- ip mvr profile 1
+- igmp snooping mvr profile 1
+= В режиме конфигурации VLAN: ip igmp snooping multicast-vlan profile <id> привязывает профиль с разрешенными группами к multicast-VLAN [citation:7][citation:12].
+
+Вопрос: Какая команда в Eltex MES назначает порту multicast-TV VLAN?
++ switchport multicast-tv vlan 100
+- switchport mvr vlan 100
+- switchport multicast vlan 100
+- switchport tv vlan 100
+= switchport multicast-tv vlan <id> в режиме интерфейса разрешает клиентскому порту принимать multicast-трафик из указанной VLAN (MVR) [citation:7].
+
+Вопрос: Какая команда в Eltex MES показывает изученные IGMP-группы?
++ show ip igmp snooping groups
+- show igmp groups
+- show ip igmp groups
+- display igmp snooping groups
+= show ip igmp snooping groups выводит информацию о multicast-группах, изученных на коммутаторе .
+
+# Eltex MES - Обслуживание и диагностика
+Вопрос: Какая команда в Eltex MES загружает файл прошивки с TFTP-сервера?
++ boot system tftp://<ip>/<filename>
+- copy tftp flash
+- firmware load tftp
+- system boot tftp
+= boot system tftp://<ip_address>/<File Name> загружает ПО в неактивную область памяти. После загрузки нужна перезагрузка (reload) [citation:10].
+
+Вопрос: Какая команда в Eltex MES перезагружает коммутатор после обновления ПО?
++ reload
+- reboot
+- restart
+- reset
+= reload перезагружает устройство. Именно после этой команды активируется новая прошивка, загруженная через boot system [citation:10].
+
+Вопрос: Какая команда в Eltex MES включает автоматическое резервирование конфигурации?
++ backup auto
+- config backup auto
+- backup enable
+- auto backup
+= backup auto включает автоматическое резервирование конфигурации на удаленный сервер (TFTP) .
+
+Вопрос: Какая команда в Eltex MES указывает TFTP-сервер для резервирования конфигурации?
++ backup server tftp://<ip>
+- backup tftp <ip>
+- config backup server <ip>
+- backup destination tftp://<ip>
+= backup server tftp://<ip_address> задает сервер, на который будут сохраняться резервные копии .
+
+Вопрос: Какая команда в Eltex MES показывает историю резервирования конфигурации?
++ show backup history
+- show backup log
+- display backup history
+- show backup status
+= show backup history выводит информацию об успешных попытках резервирования .
+
+Вопрос: Какая команда в Eltex MES настраивает баннер для неавторизованных пользователей?
++ banner exec X
+- banner motd X
+- banner login X
+- banner welcome X
+= banner exec X (где X — разделитель) задает текст приветствия. В баннере можно использовать переменные, например $(hostname) [citation:14].
+
+Вопрос: Какая переменная в баннере Eltex MES отображает имя устройства?
++ $(hostname)
+- %hostname%
+- {hostname}
+- $HOSTNAME
+= В баннере Eltex поддерживается переменная $(hostname), которая подставляет имя устройства из конфигурации .
+
+Вопрос: Какая команда в Eltex MES показывает использование ресурсов маршрутизации?
++ show system router resources
+- show ip route resources
+- show router resources
+- display system resources
+= show system router resources выводит текущее использование IPv4/IPv6 entries, neighbors, routes и зарезервированные лимиты .
+
+Вопрос: Какая команда в Eltex MES изменяет лимиты ресурсов маршрутизации?
++ system router resources
+- router resources set
+- set router resources
+- ip router resources
+= В режиме глобальной конфигурации system router resources позволяет задать ip-entries, ipv6-entries, ipm-entries и ipmv6-entries. Настройки применяются после перезагрузки .
+
+Вопрос: Какая команда в Eltex MES показывает MAC-адреса на порту gi1/0/1?
++ show mac address-table interface gi1/0/1
+- show mac table gi1/0/1
+- show mac address gi1/0/1
+- display mac address-table gi1/0/1
+= show mac address-table interface <interface> фильтрует таблицу MAC-адресов по конкретному порту.
+
+Вопрос: Какая команда в Eltex MES настраивает max-addresses для Port Security?
++ port security max 2
+- port-security max 2
+- switchport port-security maximum 2
+- mac limit 2
+= port security max <number> задает максимальное количество MAC-адресов на порту. В режиме max-addresses это необходимо для совместной работы с Dot1X [citation:6].
+
+Вопрос: Какая команда в Eltex MES задает режим Port Security для совместной работы с Dot1X?
++ port security mode max-addresses
+- port security mode restrict
+- port security mode protect
+- port security mode discard
+= port security mode max-addresses — единственный режим, совместимый с 802.1X. Он не блокирует изучение MAC, а ограничивает их количество [citation:6].
+
+Вопрос: Какая команда в Eltex MES включает 802.1X на порту?
++ dot1x port-control auto
+- dot1x enable
+- dot1x auth on
+- dot1x auto
+= dot1x port-control auto в режиме интерфейса включает аутентификацию 802.1X на порту [citation:6].
+
+Вопрос: Какая команда в Eltex MES задает host-mode для Dot1X с несколькими сессиями?
++ dot1x host-mode multi-sessions
+- dot1x host-mode multi
+- dot1x multi-sessions
+- dot1x mode multi-sessions
+= dot1x host-mode multi-sessions позволяет нескольким устройствам за одним портом проходить аутентификацию независимо [citation:6].
+
+Вопрос: Какая команда в Eltex MES выполняет ранее созданный макрос?
++ macro apply <name>
+- macro run <name>
+- execute macro <name>
+- macro start <name>
+= macro apply <name> запускает последовательность команд, сохраненную в макросе .
+# Wi-Fi (802.11) - Стандарты и частоты
+Вопрос: Какой стандарт Wi-Fi работает исключительно в диапазоне 5 ГГц и поддерживает скорость до 54 Мбит/с?
++ 802.11a
+- 802.11b
+- 802.11g
+- 802.11n
+= 802.11a работает только в 5 ГГц. 802.11b/g — в 2.4 ГГц, а 802.11n может работать в обоих диапазонах.
+
+Вопрос: Какой стандарт Wi-Fi стал первым массовым стандартом в диапазоне 2.4 ГГц со скоростью до 11 Мбит/с?
++ 802.11b
+- 802.11a
+- 802.11g
+- 802.11ac
+= 802.11b работает в 2.4 ГГц и обеспечивает до 11 Мбит/с. Он медленнее 802.11a, но лучше проникает через стены.
+
+Вопрос: Какой стандарт Wi-Fi работает в диапазоне 5 ГГц и обеспечивает скорость до 6.9 Гбит/с (теоретически)?
++ 802.11ac (Wi-Fi 5)
+- 802.11n (Wi-Fi 4)
+- 802.11g
+- 802.11ax (Wi-Fi 6)
+= 802.11ac (Wi-Fi 5) работает только в 5 ГГц. 802.11ax (Wi-Fi 6) может работать в обоих диапазонах.
+
+Вопрос: Какой стандарт известен как Wi-Fi 6E?
++ 802.11ax (расширенный на 6 ГГц)
+- 802.11ac
+- 802.11n
+- 802.11ax (базовый)
+= Wi-Fi 6E — это расширение стандарта 802.11ax на диапазон 6 ГГц, что дает больше непересекающихся каналов и меньшие помехи.
+
+Вопрос: Сколько непересекающихся каналов обычно доступно в диапазоне 2.4 ГГц (в большинстве стран)?
++ 3 (1, 6, 11)
+- 4
+- 11
+- 14
+= В 2.4 ГГц есть 13-14 каналов, но непересекающихся всего три: 1, 6, 11.
+
+Вопрос: Какой диапазон Wi-Fi обеспечивает большую скорость, но хуже проходит через стены?
++ 5 ГГц
+- 2.4 ГГц
+- 6 ГГц
+- 900 МГц
+= 5 ГГц обеспечивает больше каналов и скорость, но сигнал хуже проникает через препятствия по сравнению с 2.4 ГГц.
+
+Вопрос: Какая технология Wi-Fi 6 позволяет обслуживать больше клиентов одновременно за счет разделения канала на поднесущие?
++ OFDMA
+- MIMO
+- MU-MIMO
+- Beamforming
+= OFDMA (Orthogonal Frequency-Division Multiple Access) позволяет делить канал на меньшие ресурсные блоки и обслуживать несколько клиентов одновременно.
+
+# Wi-Fi - Роуминг и Безопасность
 Вопрос: Что такое роуминг в Wi-Fi?
 + Переключение клиента между точками доступа без потери соединения
 - Усиление сигнала через репитер
 - Переход на мобильный интернет
 - Смена пароля
+= Роуминг позволяет клиенту переключаться между точками доступа (AP) при перемещении, сохраняя сессию.
 
-Вопрос: Какой стандарт обеспечивает бесшовный роуминг (быстрый переход)?
+Вопрос: Какой стандарт обеспечивает быстрый роуминг (Fast BSS Transition)?
 + 802.11r
+- 802.11k
+- 802.11v
 - 802.11ac
-- 802.11ax
-- 802.3af
+= 802.11r (Fast BSS Transition) сокращает время переключения, позволяя клиенту заранее установить ключи на новой точке доступа.
 
-Вопрос: Какое максимальное количество непересекающихся каналов обычно доступно в диапазоне 2.4 ГГц?
-+ 3 (1, 6, 11)
+Вопрос: Что делает стандарт 802.11k?
++ Предоставляет клиенту информацию о соседних точках доступа для ускорения роуминга
+- Ускоряет шифрование
+- Увеличивает мощность сигнала
+- Поддерживает IPv6
+= 802.11k позволяет точке доступа передавать клиенту список соседних AP (Neighbor Report), чтобы клиент знал, куда переключаться.
+
+Вопрос: Какой стандарт Wi-Fi является наиболее безопасным на текущий момент для домашних и корпоративных сетей?
++ WPA3
+- WPA2
+- WEP
+- WPA
+= WPA3 (Wi-Fi Protected Access 3) использует SAE (Simultaneous Authentication of Equals) и защищает от атак перебора пароля даже при слабом пароле.
+
+Вопрос: Какой протокол используется в корпоративном Wi-Fi для аутентификации по логину и паролю (или сертификату)?
++ 802.1X (EAP)
+- WPA-PSK
+- WEP
+- MAC-фильтрация
+= 802.1X с EAP (Extensible Authentication Protocol) позволяет использовать RADIUS-сервер для проверки учетных данных каждого пользователя.
+
+Вопрос: Что такое WPA2-PSK?
++ Шифрование с использованием предварительного общего ключа (пароля)
+- Аутентификация через сертификат
+- Открытая сеть
+- Шифрование только для гостей
+= PSK (Pre-Shared Key) означает, что все пользователи используют один пароль для подключения. Подходит для дома, но не для корпоративных сетей.
+
+# Безопасность - Общие концепции
+Вопрос: Что такое аутентификация?
++ Проверка подлинности пользователя или устройства
+- Шифрование данных
+- Резервное копирование
+- Мониторинг трафика
+= Аутентификация подтверждает, что пользователь или устройство действительно те, за кого себя выдают (например, по паролю, сертификату, биометрии).
+
+Вопрос: Что такое авторизация?
++ Предоставление прав доступа после успешной аутентификации
+- Шифрование данных
+- Проверка пароля
+- Резервное копирование
+= Авторизация определяет, какие ресурсы и действия доступны пользователю после того, как он подтвердил свою личность.
+
+Вопрос: Что такое VLAN Hopping?
++ Атака, при которой злоумышленник получает доступ к трафику другого VLAN
+- Атака на DNS-сервер
+- Перехват Wi-Fi трафика
+- Подмена MAC-адреса
+= VLAN Hopping возможен при неправильной настройке Trunk-портов (например, Native VLAN) и позволяет злоумышленнику переключаться между VLAN.
+
+Вопрос: Что такое ARP Spoofing?
++ Атака, при которой злоумышленник подменяет ARP-ответы, чтобы перехватить трафик
+- Атака на DNS
+- Атака на DHCP
+- Подмена IP-адреса
+= ARP Spoofing (ARP Poisoning) позволяет злоумышленнику выдать себя за шлюз или другое устройство, чтобы перехватить трафик жертвы.
+
+Вопрос: Что такое MAC-фильтрация?
++ Ограничение доступа к сети по MAC-адресу устройства
+- Фильтрация IP-трафика
+- Шифрование данных
+- Мониторинг трафика
+= MAC-фильтрация разрешает или запрещает подключение устройств на основе их MAC-адресов. Это слабая защита, так как MAC можно подделать.
+
+# Безопасность - Eltex
+Вопрос: Какая команда в Eltex MES включает DHCP Snooping глобально?
++ ip dhcp snooping
+- dhcp snooping enable
+- enable dhcp snooping
+- ip dhcp snooping global
+= ip dhcp snooping в глобальной конфигурации включает защиту от несанкционированных DHCP-серверов.
+
+Вопрос: Какая команда в Eltex MES делает порт доверенным для DHCP?
++ port-security-state trusted
+- ip dhcp snooping trust
+- dhcp trust
+- set port trusted
+= port-security-state trusted в режиме интерфейса помечает порт как доверенный, разрешая DHCP-ответы.
+
+Вопрос: Какая команда в Eltex MES включает ARP Inspection для VLAN 10?
++ ip arp inspection vlan 10
+- arp inspection vlan 10
+- ip arp inspect vlan 10
+- enable arp inspection vlan 10
+= ip arp inspection vlan 10 активирует проверку ARP-пакетов на основе базы DHCP Snooping для указанного VLAN.
+
+Вопрос: Какая команда в Eltex включает Port Security на интерфейсе?
++ switchport port-security
+- port-security enable
+- switchport security on
+- security port on
+= switchport port-security в режиме интерфейса включает Port Security. Затем нужно настроить maximum, violation и MAC-адреса.
+
+Вопрос: Какая команда в Eltex задает максимальное количество MAC-адресов для Port Security?
++ switchport port-security maximum 2
+- port-security max 2
+- switchport port-security limit 2
+- security max 2
+= switchport port-security maximum <number> задает лимит MAC-адресов на порту.
+
+Вопрос: Какая команда в Eltex задает режим нарушения для Port Security (блокировка порта)?
++ switchport port-security violation shutdown
+- port-security violation shutdown
+- switchport port-security mode shutdown
+- security violation shutdown
+= switchport port-security violation shutdown блокирует порт при нарушении (например, при превышении количества MAC-адресов).
+
+Вопрос: Какая команда в Eltex включает аутентификацию 802.1X на порту?
++ dot1x port-control auto
+- dot1x enable
+- dot1x auth on
+- dot1x auto
+= dot1x port-control auto включает 802.1X на порту. В этом режиме порт пропускает только трафик EAP до успешной аутентификации.
+
+Вопрос: Какой сервер используется для централизованной аутентификации 802.1X?
++ RADIUS
+- DNS
+- DHCP
+- NTP
+= RADIUS (Remote Authentication Dial-In User Service) — это стандартный протокол для аутентификации, авторизации и учета (AAA). Используется с 802.1X.
+
+Вопрос: Какой протокол используется для шифрования трафика между коммутатором и RADIUS-сервером?
++ RADIUS с шифрованием (или RadSec)
+- Telnet
+- HTTP
+- FTP
+= RADIUS-пароли шифруются, но сама передача часто идет по UDP. Для полного шифрования используется RadSec (RADIUS over TLS).
+
+# Безопасность - SSH и управление
+Вопрос: Какой протокол используется для безопасного удаленного управления сетевым оборудованием?
++ SSH
+- Telnet
+- HTTP
+- FTP
+= SSH (Secure Shell) шифрует трафик и использует порт 22. Telnet (порт 23) передает данные в открытом виде.
+
+Вопрос: Какая команда в Eltex MES создает пользователя с уровнем доступа 15?
++ username admin privilege 15 password <пароль>
+- user admin privilege 15 password <пароль>
+- create user admin level 15 password <пароль>
+- set user admin privilege 15 password <пароль>
+= В Eltex (и Cisco) команда username создает пользователя. Privilege 15 — максимальный уровень доступа.
+
+Вопрос: Какой протокол используется для безопасной передачи файлов конфигурации?
++ SCP (или SFTP)
+- TFTP
+- FTP
+- HTTP
+= TFTP не шифрует данные. Для безопасной передачи конфигурации используется SCP (Secure Copy) или SFTP, работающие через SSH.
+
+Вопрос: Что такое ACL (Access Control List)?
++ Список правил для разрешения или запрета трафика
+- Протокол шифрования
+- Тип VLAN
+- Метод маршрутизации
+= ACL — это список правил (permit/deny), которые применяются к трафику на интерфейсе. ACL может фильтровать трафик по IP, портам, протоколам.
+
+Вопрос: Что такое "implicit deny" в ACL?
++ В конце списка ACL всегда стоит невидимое правило, запрещающее весь остальной трафик
+- Явное правило для разрешения трафика
+- Правило для шифрования
+- Правило для маршрутизации
+= В конце любого ACL автоматически добавляется правило "deny any". Если трафик не попал ни под одно правило permit, он будет заблокирован.
+
+Вопрос: Какой тип ACL позволяет фильтровать трафик по IP-адресу и порту?
++ Extended ACL
+- Standard ACL
+- Basic ACL
+- Simple ACL
+= Extended ACL (расширенный) фильтрует по источнику, назначению, протоколу и портам. Standard ACL фильтрует только по IP-источнику.
+
+Вопрос: Зачем нужно отключать неиспользуемые порты на коммутаторе?
++ Для предотвращения несанкционированного подключения
+- Для экономии электроэнергии
+- Для ускорения работы сети
+- Для уменьшения размера таблицы MAC
+= Неиспользуемые порты следует переводить в shutdown, чтобы никто не мог подключиться к сети физически.
+
+Вопрос: Что такое Port Security на коммутаторе?
++ Ограничение количества MAC-адресов на порту
+- Шифрование трафика
+- Фильтрация IP
+- Балансировка нагрузки
+= Port Security позволяет ограничить количество MAC-адресов на порту и при нарушении блокировать порт (shutdown).
+
+Вопрос: Что такое Storm Control?
++ Ограничение широковещательного, multicast и неизвестного unicast трафика
+- Фильтрация по IP
+- Шифрование данных
+- Резервирование каналов
+= Storm Control предотвращает перегрузку сети широковещательными штормами, ограничивая долю таких пакетов на порту.
+
+Вопрос: Что такое "Snooping" в контексте сетевой безопасности?
++ Прослушивание служебного трафика (DHCP, IGMP, ARP) для построения базы доверия
+- Шифрование трафика
+- Фильтрация по IP
+- Маршрутизация
+= DHCP Snooping, IGMP Snooping и ARP Inspection прослушивают служебные протоколы, чтобы блокировать поддельные пакеты.
+
+Вопрос: Какая команда в Eltex MES показывает статус 802.1X на порту?
++ show dot1x interface
+- show dot1x status
+- show 802.1x port
+- display dot1x
+= show dot1x interface выводит состояние аутентификации, режим порта и информацию о клиентах.
+# Теория сетей - Модель OSI и TCP/IP
+Вопрос: Сколько уровней содержит эталонная модель OSI?
++ 7
 - 4
-- 11
-- 14
+- 5
+- 8
+= В модели OSI 7 уровней: Физический, Канальный, Сетевой, Транспортный, Сеансовый, Представления, Прикладной.
 
-# Диагностика и траблшутинг
-Вопрос: Что означает адрес 169.254.x.x на сетевом интерфейсе?
-+ Клиент не получил IP по DHCP (APIPA)
-- Клиент получил IP от провайдера
-- Клиент использует статический IP
-- Клиент находится в локальной сети
+Вопрос: Какой уровень модели OSI отвечает за маршрутизацию пакетов?
++ Сетевой (L3)
+- Канальный (L2)
+- Транспортный (L4)
+- Физический (L1)
+= Сетевой уровень (L3) отвечает за маршрутизацию, логическую адресацию (IP) и выбор пути между сетями.
 
-Вопрос: Какая утилита позволяет увидеть путь пакетов до узла?
-+ traceroute / tracert
-- ping
-- nslookup
-- netstat
+Вопрос: Какой уровень модели OSI отвечает за физическую передачу битов по среде (кабелю или воздуху)?
++ Физический (L1)
+- Канальный (L2)
+- Сетевой (L3)
+- Транспортный (L4)
+= Физический уровень определяет электрические, механические и функциональные характеристики передачи битов (уровни напряжения, разъемы, тип кабеля).
 
-Вопрос: Какая утилита позволяет проверить разрешение доменного имени в IP?
-+ nslookup / dig
-- ping
-- traceroute
-- arp
+Вопрос: На каком уровне модели OSI работает MAC-адресация?
++ Канальный (L2)
+- Сетевой (L3)
+- Транспортный (L4)
+- Физический (L1)
+= MAC-адресация используется на канальном уровне (L2) для доставки кадров внутри одной локальной сети.
 
-Вопрос: Если узел не пингуется по IP, но другие узлы в сети доступны, что следует проверить в первую очередь?
-+ Локальный шлюз (Default Gateway)
+Вопрос: Какой уровень модели TCP/IP соответствует транспортному уровню OSI?
++ Транспортный
+- Межсетевой (Internet)
+- Канальный (Network Access)
+- Прикладной (Application)
+= Модель TCP/IP имеет 4 уровня: Канальный (Network Access), Межсетевой (Internet), Транспортный и Прикладной.
+
+Вопрос: Какой уровень модели TCP/IP объединяет уровни OSI: Сеансовый, Представления и Прикладной?
++ Прикладной (Application)
+- Транспортный
+- Межсетевой
+- Канальный
+= В модели TCP/IP функции верхних трех уровней OSI (Сеансовый, Представления, Прикладной) объединены в один Прикладной уровень.
+
+# Теория сетей - Инкапсуляция и PDU
+Вопрос: Как называется блок данных на канальном уровне OSI (L2)?
++ Кадр (Frame)
+- Пакет (Packet)
+- Сегмент (Segment)
+- Бит (Bit)
+= На L2 данные называются кадром. На L3 — пакетом, на L4 — сегментом (для TCP) или датаграммой (для UDP).
+
+Вопрос: Как называется блок данных на сетевом уровне OSI (L3)?
++ Пакет (Packet)
+- Кадр (Frame)
+- Сегмент (Segment)
+- Датаграмма (Datagram)
+= На сетевом уровне (L3) блок данных называется пакетом (в контексте IP). На L4 — сегментом.
+
+Вопрос: Какой порядок инкапсуляции данных при отправке?
++ Данные -> Сегмент -> Пакет -> Кадр -> Биты
+- Данные -> Пакет -> Сегмент -> Кадр -> Биты
+- Данные -> Кадр -> Пакет -> Сегмент -> Биты
+- Кадр -> Пакет -> Сегмент -> Данные -> Биты
+= Данные сверху вниз: Прикладной (Данные) -> Транспортный (Сегмент) -> Сетевой (Пакет) -> Канальный (Кадр) -> Физический (Биты).
+
+Вопрос: Что такое деинкапсуляция?
++ Процесс снятия заголовков при получении данных (снизу вверх)
+- Процесс добавления заголовков
+- Процесс шифрования
+- Процесс маршрутизации
+= Получатель снимает заголовки по мере прохождения снизу вверх (от Физического до Прикладного), чтобы передать данные приложению.
+
+# Теория сетей - Коммутация и Маршрутизация
+Вопрос: Что делает коммутатор (Switch) при получении кадра с известным MAC-адресом назначения?
++ Отправляет кадр только в тот порт, где изучен этот MAC
+- Рассылает кадр во все порты
+- Отправляет кадр на шлюз
+- Отбрасывает кадр
+= Коммутатор использует таблицу MAC-адресов (CAM table), чтобы переслать кадр только в нужный порт (unicast forwarding).
+
+Вопрос: Что делает коммутатор с кадром, если MAC-адрес назначения неизвестен?
++ Рассылает кадр во все порты, кроме входящего (flooding)
+- Отбрасывает кадр
+- Отправляет на шлюз
+- Запрашивает ARP
+= Если MAC неизвестен, коммутатор выполняет flooding — рассылает кадр во все порты (кроме входящего), чтобы найти получателя.
+
+Вопрос: На каком уровне OSI принимает решения маршрутизатор?
++ Сетевой (L3)
+- Канальный (L2)
+- Транспортный (L4)
+- Физический (L1)
+= Маршрутизатор работает на L3 и принимает решения на основе IP-адреса назначения и таблицы маршрутизации.
+
+Вопрос: Что такое шлюз по умолчанию (Default Gateway)?
++ IP-адрес маршрутизатора, на который отправляется трафик за пределы локальной сети
+- MAC-адрес коммутатора
 - DNS-сервер
-- MAC-адрес
-- Веб-браузер
+- IP-адрес DHCP-сервера
+= Шлюз по умолчанию используется хостом, когда адрес назначения находится в другой подсети.
+
+Вопрос: Что такое широковещательный домен (Broadcast Domain)?
++ Логическая область сети, в которой широковещательные кадры достигают всех устройств
+- Область, где работают только unicast-пакеты
+- Сеть с одним коммутатором
+- VLAN с наибольшим ID
+= Маршрутизаторы и VLAN разграничивают широковещательные домены. Коммутаторы передают широковещательные кадры всем портам в одном VLAN.
+
+Вопрос: Что такое коллизионный домен (Collision Domain)?
++ Область сети, в которой пакеты могут сталкиваться (коллизии)
+- Область, где работают только маршрутизаторы
+- VLAN с наибольшим ID
+- Сеть без коммутаторов
+= Каждый порт коммутатора — это отдельный коллизионный домен. Хабы объединяют устройства в один коллизионный домен.
+
+# Теория сетей - Адресация IPv4, маски и подсети
+Вопрос: Сколько бит в IPv4-адресе?
++ 32
+- 64
+- 128
+- 48
+= IPv4-адрес состоит из 32 бит (4 октета). IPv6-адрес — 128 бит.
+
+Вопрос: Сколько бит в IPv6-адресе?
++ 128
+- 32
+- 64
+- 256
+= IPv6 использует 128-битные адреса, что позволяет выделить огромное количество уникальных адресов.
+
+Вопрос: Какая маска подсети соответствует префиксу /24?
++ 255.255.255.0
+- 255.255.0.0
+- 255.255.255.128
+- 255.255.255.192
+= /24 означает, что первые 24 бита — это сеть, а остальные 8 бит — хосты. Маска: 255.255.255.0.
+
+Вопрос: Какая маска подсети соответствует префиксу /26?
++ 255.255.255.192
+- 255.255.255.0
+- 255.255.255.128
+- 255.255.255.224
+= /26 = 26 бит сети, 6 бит хостов. Маска: 255.255.255.192 (64 адреса в подсети).
+
+Вопрос: Сколько доступных хостов в подсети /28?
++ 14
+- 16
+- 30
+- 62
+= /28 = 16 адресов. Из них 2 зарезервированы (адрес сети и широковещательный). Доступно 14 хостов.
+
+Вопрос: Какой адрес является широковещательным (broadcast) для подсети 192.168.1.0/24?
++ 192.168.1.255
+- 192.168.1.0
+- 192.168.1.1
+- 192.168.1.254
+= Адрес сети — 192.168.1.0 (все биты хостов = 0), широковещательный — 192.168.1.255 (все биты хостов = 1).
+
+Вопрос: К какому классу относится IP-адрес 10.0.0.1?
++ Класс A (приватный)
+- Класс B
+- Класс C
+- Класс D
+= 10.0.0.0/8 — это приватный диапазон класса A. Он не маршрутизируется в интернете.
+
+Вопрос: Какой из этих адресов является приватным (RFC 1918)?
++ 172.16.0.1
+- 8.8.8.8
+- 192.169.1.1
+- 11.0.0.1
+= Приватные диапазоны: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. 172.16.0.1 попадает во второй диапазон.
+
+# Теория сетей - Базовые протоколы
+Вопрос: Что такое ICMP?
++ Протокол управляющих сообщений (используется для ping и traceroute)
+- Протокол маршрутизации
+- Протокол шифрования
+- Протокол передачи файлов
+= ICMP (Internet Control Message Protocol) используется для диагностики (ping, traceroute) и сообщений об ошибках (destination unreachable).
+
+Вопрос: Что проверяет команда ping?
++ Доступность узла по ICMP (echo request/reply)
+- Открытые порты
+- Маршрут до узла
+- DNS-записи
+= Ping отправляет ICMP Echo Request и ждет ICMP Echo Reply. Это проверка базовой доступности узла на L3.
+
+Вопрос: Что делает команда traceroute?
++ Показывает маршрут (список хопов) до узла
+- Проверяет открытые порты
+- Показывает MAC-адреса
+- Скачивает файлы
+= Traceroute использует TTL (Time to Live) для определения каждого маршрутизатора на пути к цели.
+
+Вопрос: Что такое NAT?
++ Преобразование сетевых адресов (обычно приватных в публичные)
+- Шифрование трафика
+- Протокол маршрутизации
+- Метод сжатия
+= NAT (Network Address Translation) позволяет устройствам с приватными IP-адресами выходить в интернет через один или несколько публичных адресов.
+
+Вопрос: Что такое PAT (Port Address Translation)?
++ Разновидность NAT, при которой несколько устройств используют один публичный IP, но разные порты
+- Шифрование портов
+- Протокол маршрутизации
+- Метод сжатия
+= PAT (NAT Overload) использует порты для отслеживания сессий. Большинство домашних роутеров используют PAT.
+
+Вопрос: Какой протокол используется для динамической выдачи IP-адресов?
++ DHCP
+- DNS
+- ARP
+- ICMP
+= DHCP (Dynamic Host Configuration Protocol) автоматически назначает IP-адреса, шлюзы и DNS-серверы клиентам в сети.
+
+Вопрос: Какой протокол используется для разрешения доменных имен в IP-адреса?
++ DNS
+- DHCP
+- ARP
+- ICMP
+= DNS (Domain Name System) переводит человекочитаемые имена (например, example.com) в IP-адреса.
+
+Вопрос: Какой протокол используется для сопоставления IP-адреса с MAC-адресом?
++ ARP
+- DNS
+- DHCP
+- ICMP
+= ARP (Address Resolution Protocol) используется в IPv4 для нахождения MAC-адреса устройства по его IP.
+
+# Теория сетей - IPv6 и архитектура
+Вопрос: Какая запись DNS используется для IPv6-адреса?
++ AAAA
+- A
+- PTR
+- NS
+= AAAA (четыре буквы A, так как IPv6-адрес в 4 раза длиннее IPv4). A используется для IPv4.
+
+Вопрос: Какой тип адреса IPv6 используется для связи "один-к-одному" (аналог unicast)?
++ Unicast
+- Multicast
+- Anycast
+- Broadcast
+= В IPv6 нет широковещательных адресов (broadcast). Вместо них используются multicast (один-ко-многим) и anycast (один-к-ближайшему).
+
+Вопрос: Что такое "link-local" адрес в IPv6?
++ Адрес, действующий только в пределах одного сегмента сети (начинается с fe80::)
+- Публичный адрес
+- Приватный адрес
+- Адрес для multicast
+= Link-local адреса (fe80::/10) автоматически назначаются интерфейсам и используются для связи с соседями по каналу.
+
+Вопрос: Что такое MPLS?
++ Технология коммутации по меткам
+- Протокол шифрования
+- Протокол маршрутизации
+- Метод сжатия
+= MPLS (Multiprotocol Label Switching) использует метки вместо IP-заголовков для быстрой пересылки пакетов через сеть провайдера.
+
+Вопрос: Что такое SD-WAN?
++ Программно-определяемая глобальная сеть (централизованное управление WAN-каналами)
+- Тип VPN
+- Протокол шифрования
+- Стандарт Wi-Fi
+= SD-WAN позволяет централизованно управлять маршрутизацией трафика через разные каналы (MPLS, интернет, LTE) с помощью контроллера.
+
+Вопрос: Что такое VLAN?
++ Логическая сегментация сети на канальном уровне
+- Протокол шифрования
+- Тип IP-адреса
+- Метод маршрутизации
+= VLAN (Virtual LAN) позволяет разделить один физический коммутатор на несколько логических сетей, которые изолированы друг от друга на L2.
+
+Вопрос: Что такое Trunk-порт?
++ Порт коммутатора, который передает трафик нескольких VLAN с тегами
+- Порт для одного VLAN
+- Порт для подключения к интернету
+- Порт для управления
+= Trunk-порт использует 802.1Q для передачи трафика нескольких VLAN. Access-порт передает трафик только одного VLAN без тега.
+
+Вопрос: Что такое STP?
++ Протокол, предотвращающий петли на канальном уровне
+- Протокол маршрутизации
+- Протокол шифрования
+- Протокол управления
+= STP (Spanning Tree Protocol) блокирует избыточные порты, чтобы широковещательные штормы не вывели сеть из строя.
+
+Вопрос: Что такое QoS?
++ Приоритизация трафика (например, голос важнее торрентов)
+- Протокол шифрования
+- Тип VLAN
+- Метод маршрутизации
+= QoS (Quality of Service) позволяет назначать приоритеты разным типам трафика, чтобы критичные приложения (голос, видео) работали без задержек.
+# Путь пакета - Внутри одного коммутатора (L2)
+Вопрос: ПК1 и ПК2 подключены к одному коммутатору в одном VLAN. Как коммутатор передаст пакет от ПК1 к ПК2, если MAC-адрес ПК2 уже есть в таблице коммутации?
++ Отправит кадр только в порт, где изучен MAC-адрес ПК2
+- Рассылает кадр во все порты
+- Отправит кадр на шлюз по умолчанию
+- Отбросит кадр
+= Если MAC-адрес назначения известен (есть в таблице MAC), коммутатор выполняет unicast forwarding — отправляет кадр строго в нужный порт.
+
+Вопрос: ПК1 и ПК2 подключены к одному коммутатору в одном VLAN. Что сделает коммутатор, если MAC-адрес ПК2 еще не изучен?
++ Рассылает кадр во все порты, кроме входящего (flooding)
+- Отбросит кадр
+- Отправит на шлюз
+- Запросит ARP у ПК1
+= Если MAC неизвестен, коммутатор выполняет flooding — рассылает кадр во все порты данного VLAN (кроме входящего), чтобы найти получателя.
+
+Вопрос: ПК1 отправляет данные ПК2 в том же VLAN. Какой MAC-адрес назначения будет в кадре?
++ MAC-адрес ПК2
+- MAC-адрес коммутатора
+- MAC-адрес шлюза по умолчанию
+- Широковещательный MAC (FF:FF:FF:FF:FF:FF)
+= Так как ПК2 в том же VLAN (и в той же подсети), ПК1 отправляет кадр напрямую на MAC-адрес ПК2 (после ARP-запроса).
+
+Вопрос: Что произойдет, если ПК1 и ПК2 находятся в одном VLAN, но в разных IP-подсетях?
++ ПК1 отправит пакет на MAC-адрес шлюза по умолчанию, а не ПК2
+- ПК1 отправит пакет напрямую на MAC-адрес ПК2
+- Пакет будет отброшен
+- Коммутатор заблокирует порт
+= Если IP-адрес назначения находится в другой подсети, хост отправляет пакет на MAC-адрес шлюза по умолчанию (роутера). Шлюз должен быть в том же VLAN.
+
+Вопрос: Что делает коммутатор с широковещательным кадром (MAC FF:FF:FF:FF:FF:FF)?
++ Рассылает во все порты данного VLAN, кроме входящего
+- Отбрасывает
+- Отправляет только на шлюз
+- Отправляет только на DNS-сервер
+= Широковещательные кадры (broadcast) всегда рассылаются во все порты одного VLAN (flooding). Поэтому VLAN ограничивает широковещательный домен.
+
+Вопрос: Если ПК1 и ПК2 в одном VLAN, но на разных коммутаторах, соединенных Trunk-портом, как пакет попадет от ПК1 к ПК2?
++ Коммутатор 1 добавит тег VLAN и передаст через Trunk на Коммутатор 2, который снимет тег и отправит ПК2
+- Коммутатор 1 отправит кадр без тега, Коммутатор 2 сам догадается
+- Пакет пойдет через роутер
+- Пакет будет отброшен
+= Trunk-порт передает кадры с тегом 802.1Q. Коммутатор 1 добавляет тег, Коммутатор 2 проверяет таблицу MAC, снимает тег (если порт Access) и отправляет ПК2.
+
+# Путь пакета - Разные VLAN, один роутер (Router-on-a-Stick)
+Вопрос: ПК1 в VLAN 10, ПК2 в VLAN 20. Они подключены к одному коммутатору. Как они будут общаться?
++ Через роутер (шлюз по умолчанию), который подключен к Trunk-порту
+- Напрямую через коммутатор
+- Через DHCP-сервер
+- Никак, связь невозможна
+= Разные VLAN изолированы на L2. Для связи нужен маршрутизатор, который имеет интерфейсы в обоих VLAN (или sub-интерфейсы на Trunk-порту).
+
+Вопрос: При схеме Router-on-a-Stick, что должен сделать ПК1 (VLAN 10), чтобы отправить пакет ПК2 (VLAN 20)?
++ Отправить пакет на MAC-адрес шлюза по умолчанию (роутера)
+- Отправить пакет напрямую на MAC-адрес ПК2
+- Отправить широковещательный кадр
+- Отправить пакет на DNS-сервер
+= ПК1 видит, что ПК2 в другой подсети, поэтому отправляет пакет на шлюз (роутер). MAC-адрес назначения — MAC роутера.
+
+Вопрос: Как роутер в схеме Router-on-a-Stick узнает, из какого VLAN пришел пакет?
++ По тегу 802.1Q в кадре (sub-интерфейс привязан к VLAN)
+- По IP-адресу источника
+- По MAC-адресу источника
+- По номеру порта коммутатора
+= На Trunk-порту роутер использует sub-интерфейсы (например, Gi0/0.10 для VLAN 10). Тег 802.1Q сообщает роутеру, к какому VLAN относится кадр.
+
+Вопрос: Что произойдет, если на роутере не настроен sub-интерфейс для VLAN 10, а ПК1 в VLAN 10 отправляет пакет в VLAN 20?
++ Пакет будет отброшен роутером
+- Пакет пройдет через коммутатор напрямую
+- Пакет вернется к ПК1
+- Пакет уйдет в интернет
+= Если на роутере нет интерфейса для VLAN 10, он не знает, как обрабатывать этот трафик, и отбрасывает его.
+
+Вопрос: Какой IP-адрес ПК1 укажет как шлюз по умолчанию, если он в VLAN 10, а роутер имеет sub-интерфейс Gi0/0.10 с адресом 192.168.10.1?
++ 192.168.10.1
+- 192.168.20.1
+- 192.168.1.1
+- 10.0.0.1
+= Шлюз по умолчанию должен быть в той же подсети, что и ПК1. Если ПК1 в подсети 192.168.10.0/24, шлюз — 192.168.10.1.
+
+# Путь пакета - Разные VLAN, L3-коммутатор (SVI)
+Вопрос: ПК1 в VLAN 10, ПК2 в VLAN 20. На коммутаторе настроен SVI (интерфейс VLAN) для обоих VLAN. Как будет проходить трафик?
++ Коммутатор выполнит маршрутизацию между SVI и отправит пакет напрямую ПК2
+- Пакет уйдет на внешний роутер
+- Пакет будет отброшен
+- Пакет уйдет в интернет
+= L3-коммутатор с SVI (Switch Virtual Interface) может маршрутизировать трафик между VLAN без внешнего роутера. Это называется Inter-VLAN Routing.
+
+Вопрос: Что такое SVI на коммутаторе?
++ Виртуальный интерфейс (VLAN Interface), который имеет IP-адрес и используется для маршрутизации
+- Физический порт
+- Тип кабеля
+- Протокол маршрутизации
+= SVI (Switch Virtual Interface) — это виртуальный интерфейс, привязанный к VLAN. Он позволяет коммутатору выполнять маршрутизацию на L3.
+
+# Путь пакета - Выход в интернет (NAT)
+Вопрос: ПК1 в приватной сети (192.168.1.10) открывает сайт 8.8.8.8. Какой IP-адрес источника увидит сервер 8.8.8.8?
++ Публичный IP-адрес роутера (после NAT)
+- Приватный IP-адрес ПК1 (192.168.1.10)
+- MAC-адрес ПК1
+- IP-адрес коммутатора
+= Роутер выполняет NAT (или PAT), подменяя приватный IP ПК1 на свой публичный IP. Сервер видит только публичный адрес.
+
+Вопрос: Что делает роутер с обратным пакетом от сервера 8.8.8.8, когда пакет приходит на его публичный IP?
++ Проверяет таблицу NAT/PAT и отправляет пакет на приватный IP ПК1
+- Отбрасывает пакет
+- Отправляет пакет на коммутатор
+- Отправляет пакет на DNS
+= Роутер хранит таблицу трансляций (NAT/PAT). По порту и IP назначения он понимает, какому внутреннему устройству предназначен пакет.
+
+Вопрос: Как ПК1 (192.168.1.10) узнает MAC-адрес шлюза по умолчанию (192.168.1.1) для отправки пакета в интернет?
++ Отправит ARP-запрос "Кто такой 192.168.1.1?" и получит MAC шлюза
+- Отправит DNS-запрос
+- Отправит пакет на широковещательный MAC
+- Использует MAC-адрес из DHCP
+= Для отправки пакета на шлюз ПК1 должен знать его MAC. Он отправляет ARP-запрос (broadcast) и получает ARP-ответ от шлюза.
+
+Вопрос: Что произойдет, если ПК1 (192.168.1.10) попытается отправить пакет на 8.8.8.8, но не знает MAC шлюза и ARP-ответ не приходит?
++ ПК1 не сможет отправить пакет (пакет будет отброшен)
+- ПК1 отправит пакет напрямую на 8.8.8.8
+- ПК1 отправит пакет на коммутатор
+- ПК1 отправит пакет на DNS
+= Без MAC-адреса шлюза ПК1 не может сформировать кадр. ARP-запрос должен быть успешным.
+
+# Путь пакета - Траблшутинг
+Вопрос: ПК1 пингует ПК2. Пинг не проходит. ПК1 и ПК2 в одном VLAN. С чего начать диагностику?
++ Проверить таблицу MAC-адресов на коммутаторе (изучились ли MAC?)
+- Проверить настройки NAT
+- Проверить DNS
+- Проверить BGP
+= Если ПК в одном VLAN, проблема может быть на L2: MAC не изучился, порт в ошибке, кабель поврежден. Начинаем с L2.
+
+Вопрос: ПК1 пингует ПК2. ПК1 в VLAN 10, ПК2 в VLAN 20. На роутере настроен sub-интерфейс. Пинг не проходит. Что проверить в первую очередь?
++ Правильность шлюза по умолчанию на ПК1 и ПК2, а также настройки sub-интерфейсов на роутере
+- Таблицу MAC на коммутаторе
+- Настройки Wi-Fi
+- Настройки DNS
+= Проблема может быть в том, что ПК не знает шлюз, или роутер не настроен для соответствующего VLAN.
+
+Вопрос: ПК1 пингует 8.8.8.8. Пинг не проходит. ПК1 получает IP от DHCP. Что проверить?
++ Шлюз по умолчанию и DNS (если пинг по имени), а также ARP до шлюза
+- Только DNS
+- Только MAC-адрес
+- Настройки Wi-Fi
+= Если пинг по IP не проходит, проверяем шлюз и маршрутизацию. Если по имени — DNS. ARP до шлюза покажет, видит ли ПК роутер.
+
+Вопрос: Что покажет команда 'show mac address-table' на коммутаторе?
++ MAC-адреса, изученные на портах, и их VLAN
+- IP-адреса устройств
+- Маршруты
+- Настройки DHCP
+= show mac address-table выводит таблицу MAC: MAC-адрес, VLAN, тип (dynamic/static) и порт.
+
+Вопрос: Что покажет команда 'show arp' (или 'arp -a') на ПК или роутере?
++ Соответствие IP-адресов и MAC-адресов, изученных устройством
+- Маршруты
+- Открытые порты
+- Настройки DNS
+= ARP-таблица показывает, какие IP-адреса уже разрешены в MAC. Если нужного IP нет, устройство будет отправлять ARP-запрос.
+
+Вопрос: ПК1 пингует ПК2, но получает ответ 'Destination host unreachable'. Что это может означать?
++ Маршрутизатор не знает маршрут к сети назначения
+- ПК2 выключен
+- Кабель поврежден
+- DNS не работает
+= Сообщение 'Destination host unreachable' от роутера означает, что у роутера нет маршрута к сети ПК2.
+
+Вопрос: ПК1 пингует ПК2, но получает 'Request timed out'. Что это может означать?
++ Пакеты теряются по пути (или ПК2 не отвечает)
+- Маршрутизатор не знает маршрут
+- DNS не работает
+- ПК1 выключен
+= 'Request timed out' означает, что ответ не пришел. Причины: ПК2 выключен, фаервол блокирует ICMP, или пакеты теряются на маршруте.
+
+Вопрос: Что произойдет, если на коммутаторе отключить STP и создать петлю между двумя коммутаторами?
++ Возникнет широковещательный шторм, сеть выйдет из строя
+- Сеть будет работать быстрее
+- Коммутатор автоматически восстановит петлю
+- Ничего не изменится
+= Без STP широковещательные кадры будут бесконечно циркулировать между коммутаторами, загружая каналы и процессоры (broadcast storm).
+
+Вопрос: Что такое TTL в IP-заголовке и зачем он нужен?
++ Время жизни пакета (предотвращает бесконечную циркуляцию)
+- Тип сервиса
+- Размер пакета
+- Контрольная сумма
+= TTL (Time To Live) уменьшается на каждом маршрутизаторе. Когда TTL достигает 0, пакет отбрасывается (защита от петель на L3).
+
+Вопрос: ПК1 отправляет пакет ПК2. На каком уровне OSI коммутатор меняет MAC-адреса?
++ Не меняет MAC-адреса (коммутатор работает с кадрами как есть)
+- Меняет MAC-адрес источника
+- Меняет MAC-адрес назначения
+- Меняет оба MAC-адреса
+= Коммутатор не меняет MAC-адреса в кадре (в отличие от роутера, который меняет MAC при каждой пересылке на L3). Коммутатор только пересылает кадр.
+
+Вопрос: ПК1 отправляет пакет ПК2 через роутер. Как изменятся MAC-адреса в кадре на каждом участке?
++ Роутер заменит MAC-адрес источника на свой (исходящий интерфейс) и MAC назначения на MAC ПК2 (или следующего роутера)
+- MAC-адреса не изменятся
+- Роутер только удалит MAC-адреса
+- Роутер только добавит MAC-адреса
+= Роутер выполняет реинкапсуляцию: снимает старый кадр, создает новый с MAC своего исходящего интерфейса (источник) и MAC следующего устройства (назначение).
+
+Вопрос: Что такое "шлюз по умолчанию" для ПК1, если он находится в VLAN 10?
++ IP-адрес интерфейса роутера (или SVI коммутатора) в VLAN 10
+- IP-адрес ПК2
+- IP-адрес DNS-сервера
+- IP-адрес DHCP-сервера
+= Шлюз должен быть в той же подсети (VLAN), что и ПК1. Иначе ПК1 не сможет отправить пакет на шлюз.
+
+Вопрос: ПК1 и ПК2 в одном VLAN, но на разных коммутаторах. Что произойдет, если Trunk-порт между коммутаторами не разрешает VLAN, в котором находятся ПК?
++ Трафик между ПК1 и ПК2 проходить не будет
+- Трафик пройдет без изменений
+- Коммутатор автоматически разрешит VLAN
+- Трафик пойдет через роутер
+= Если VLAN не разрешен на Trunk-порту, кадры этого VLAN не будут передаваться между коммутаторами.
+
+Вопрос: Какое утверждение о пути пакета верно?
++ Пакет проходит уровни OSI сверху вниз при отправке и снизу вверх при получении
+- Пакет проходит только один уровень OSI
+- Пакет всегда идет через все 7 уровней
+- Пакет не меняется при прохождении через роутер
+= При отправке данные инкапсулируются сверху вниз (L7->L1), при получении — деинкапсулируются снизу вверх (L1->L7).
+# FHRP - Теория резервирования шлюза
+Вопрос: Какую основную задачу решают протоколы FHRP (First Hop Redundancy Protocols)?
++ Обеспечивают отказоустойчивость шлюза по умолчанию для хостов в сети
+- Ускоряют коммутацию кадров на канальном уровне
+- Шифруют трафик между хостами и шлюзом
+- Балансируют нагрузку между несколькими DNS-серверами
+= Хосты настраивают один IP-адрес шлюза. Если физический маршрутизатор с этим IP выходит из строя, связь с другими подсетями теряется. FHRP создает виртуальный шлюз с виртуальным IP и MAC, который «плавает» между физическими устройствами.
+
+Вопрос: Что такое «виртуальный MAC-адрес» в контексте FHRP?
++ MAC-адрес, который хосты используют как адрес назначения для трафика, уходящего за пределы подсети
+- MAC-адрес физического интерфейса активного маршрутизатора
+- MAC-адрес, который генерируется случайным образом для каждого нового соединения
+- MAC-адрес коммутатора, к которому подключен шлюз
+= Хосты ARP-запросом узнают MAC для IP-адреса виртуального шлюза. Этот MAC принадлежит «виртуальному роутеру», а не конкретному физическому устройству. Если активное устройство меняется, виртуальный MAC остается тем же.
+
+Вопрос: В чем ключевое различие между VRRP и HSRP с точки зрения стандартизации?
++ VRRP — открытый стандарт (RFC), HSRP — проприетарный протокол Cisco
+- VRRP работает только на оборудовании Cisco, HSRP — на всех
+- VRRP использует UDP, HSRP использует TCP
+- VRRP не поддерживает IPv6, HSRP поддерживает
+= VRRP (Virtual Router Redundancy Protocol) описан в RFC 3768 (v2) и RFC 5798 (v3) и поддерживается большинством вендоров. HSRP (Hot Standby Router Protocol) разработан Cisco и изначально работал только на её оборудовании.
+
+Вопрос: В протоколе VRRP какое устройство отвечает за пересылку трафика в нормальном режиме работы?
++ Master-маршрутизатор
+- Backup-маршрутизатор
+- Любой маршрутизатор по очереди
+- Все маршрутизаторы одновременно
+= В VRRP одно устройство выбирается как Master и обрабатывает весь трафик, идущий через виртуальный IP. Остальные находятся в состоянии Backup и слушают анонсы Master.
+
+Вопрос: Что произойдет, если Backup-маршрутизатор в VRRP перестанет получать анонсы от Master?
++ Он подождет истечения таймера Master Down Interval и станет новым Master
+- Он немедленно отправит ARP-запрос, чтобы найти Master
+- Он перейдет в состояние Disabled до вмешательства администратора
+- Он отправит сообщение об ошибке на все хосты в подсети
+= Если Backup не получает анонсы в течение времени, определяемого таймером (обычно около 3 секунд), он считает Master недоступным и берет на себя роль активного шлюза.
+
+Вопрос: Что означает приоритет в VRRP?
++ Число, определяющее, насколько вероятно, что устройство станет Master
+- Метрика стоимости канала до вышестоящей сети
+- Количество одновременно обслуживаемых виртуальных шлюзов
+- Версия протокола VRRP
+= Чем выше приоритет, тем больше шансов стать Master. По умолчанию приоритет 100. Если приоритеты равны, сравниваются IP-адреса интерфейсов (больший выигрывает).
+
+Вопрос: Для чего используется «preempt» (вытеснение) в FHRP?
++ Чтобы устройство с более высоким приоритетом могло вернуть себе роль Master после восстановления
+- Чтобы Backup-устройство никогда не становилось Master
+- Чтобы отключить виртуальный MAC-адрес
+- Чтобы ускорить ARP-разрешение
+= Без preempt, если Master упал и восстановился, он останется Backup, даже если его приоритет выше. С preempt он «вытеснит» текущего Master и вернет себе активную роль.
+
+Вопрос: В чем основное отличие HSRP от VRRP с точки зрения используемых адресов?
++ HSRP использует виртуальный IP и виртуальный MAC; VRRP также использует виртуальный MAC, но стандартизированный формат
+- HSRP не использует виртуальный MAC
+- VRRP не использует виртуальный IP
+- Оба протокола используют только физические MAC-адреса
+= Оба протокола скрывают физическую инфраструктуру за виртуальным IP и MAC. В VRRP виртуальный MAC имеет стандартизированный формат 00-00-5E-00-01-{VRID}.
+
+Вопрос: Какой протокол транспорта используется для анонсов VRRP?
++ IP протокол 112 (не UDP и не TCP)
+- UDP порт 1985
+- TCP порт 1985
+- UDP порт 521
+= VRRP-анонсы инкапсулируются непосредственно в IP-пакеты с номером протокола 112. HSRP использует UDP порт 1985.
+
+Вопрос: Что такое «виртуальный маршрутизатор» в терминологии VRRP?
++ Логическая сущность, объединяющая группу физических маршрутизаторов с общим виртуальным IP и MAC
+- Физический маршрутизатор, который обрабатывает весь трафик
+- Программный эмулятор маршрутизатора на сервере
+- VLAN, выделенный для служебного трафика
+= Группа маршрутизаторов, настроенных с одинаковым VRID, образует один виртуальный маршрутизатор. Хосты видят его как один шлюз с одним IP-адресом.
+
+Вопрос: Может ли в одной подсети работать несколько групп VRRP одновременно?
++ Да, если у них разные VRID и разные виртуальные IP-адреса
+- Нет, в подсети может быть только одна группа
+- Да, но только на одном физическом устройстве
+- Нет, VRRP не поддерживает множественные группы
+= Несколько групп VRRP могут сосуществовать в одной подсети, например, для балансировки нагрузки (разные группы обслуживают разных клиентов).
+
+Вопрос: В чем преимущество использования FHRP перед простой настройкой двух статических шлюзов на хостах?
++ Хост использует один шлюз, и переключение происходит автоматически и прозрачно для хоста
+- FHRP обеспечивает более высокую скорость передачи данных
+- FHRP шифрует трафик между хостом и шлюзом
+- FHRP устраняет необходимость в IP-адресации
+= Если настроить два шлюза вручную, хост не переключится на резервный при отказе основного (в большинстве ОС). FHRP делает переключение невидимым для хоста.
+
+Вопрос: Что произойдет с ARP-кэшем хоста при переключении Master в VRRP?
++ Ничего, хост продолжит отправлять кадры на тот же виртуальный MAC
+- Хост должен заново выполнить ARP-запрос
+- Хост получит ARP-ответ от нового Master с новым MAC
+- ARP-кэш будет очищен принудительно
+= Именно в этом смысл виртуального MAC: хост не знает и не должен знать, что физическое устройство за виртуальным IP сменилось. MAC остается тем же.
+
+Вопрос: Какой приоритет по умолчанию используется в VRRP?
++ 100
+- 0
+- 255
+- 1
+= По умолчанию приоритет 100. Значение 255 зарезервировано для устройства, которое владеет «реальным» IP-адресом, совпадающим с виртуальным (IP address owner).
+
+Вопрос: Что означает приоритет 255 в VRRP?
++ Устройство является владельцем IP-адреса (IP address owner) и всегда становится Master
+- Устройство никогда не станет Master
+- Устройство используется только для мониторинга
+- Приоритет сброшен в значение по умолчанию
+= Если физический интерфейс маршрутизатора имеет тот же IP, что и виртуальный, он автоматически получает приоритет 255 и всегда является Master, пока доступен.
+
+Вопрос: Зачем в FHRP используется отслеживание интерфейсов (interface tracking)?
++ Чтобы понизить приоритет устройства при отказе канала вверх, инициируя переключение на резервный шлюз
+- Чтобы отслеживать количество ARP-запросов от хостов
+- Чтобы шифровать служебный трафик между устройствами FHRP
+- Чтобы автоматически создавать VLAN
+= Если у Master отказал вышестоящий канал (например, интерфейс в интернет), он может продолжать отвечать на ARP, но не сможет пересылать трафик. Tracking позволяет снизить приоритет и передать роль Backup-устройству, у которого канал жив.
+
+Вопрос: Какое утверждение о безопасности FHRP верно?
++ FHRP-анонсы не аутентифицируются по умолчанию, что позволяет злоумышленнику стать Master
+- FHRP всегда использует шифрование анонсов
+- FHRP не передает никакой информации по сети
+- FHRP защищен от подмены на уровне протокола
+= По умолчанию VRRP/HSRP не используют аутентификацию (или используют простой текстовый пароль). Злоумышленник может отправить анонс с более высоким приоритетом и перехватить трафик.
+
+Вопрос: Что такое «split-brain» в контексте FHRP?
++ Ситуация, когда два устройства одновременно считают себя Master
+- Разделение виртуального IP на два адреса
+- Отказ всех устройств группы
+- Потеря связи между Backup-устройствами
+= Split-brain возникает при потере связности между членами группы (например, из-за проблем с сетью). Оба могут стать Master и отвечать на ARP, что приведет к непредсказуемой маршрутизации.
+
+Вопрос: Как хосты узнают MAC-адрес виртуального шлюза в VRRP?
++ Через ARP-запрос к виртуальному IP-адресу
+- Через DHCP-опцию 3
+- Через широковещательный MAC FF:FF:FF:FF:FF:FF
+- Через DNS-запрос
+= Хост отправляет ARP-запрос «Кто такой 192.168.1.1?». Master отвечает виртуальным MAC-адресом (00-00-5E-00-01-{VRID}).
+
+Вопрос: В чем отличие VRRPv3 от VRRPv2?
++ VRRPv3 поддерживает IPv4 и IPv6 в одном протоколе, VRRPv2 — только IPv4
+- VRRPv3 использует TCP вместо IP протокола 112
+- VRRPv3 не поддерживает виртуальный MAC
+- VRRPv3 требует обязательной аутентификации
+= VRRPv3 (RFC 5798) унифицирует работу для IPv4 и IPv6 и использует таймеры в миллисекундах для более быстрой сходимости.
+
+Вопрос: Почему FHRP считается технологией «первого хопа»?
++ Потому что он обеспечивает отказоустойчивость именно на первом маршрутизаторе, который встречается на пути пакета от хоста
+- Потому что он работает только на первом порту коммутатора
+- Потому что он применяется только в первой подсети сети
+- Потому что он настраивается только на первом устройстве в сети
+= Хост отправляет пакет на шлюз по умолчанию — это первый маршрутизатор на пути. FHRP защищает именно эту точку отказа.
+# Защита L2 - DHCP Snooping, DAI, IP Source Guard
+Вопрос: Какую основную проблему решает DHCP Snooping?
++ Защиту от несанкционированных (rogue) DHCP-серверов в сети
+- Ускорение выдачи IP-адресов клиентам
+- Шифрование DHCP-трафика
+- Балансировку нагрузки между DHCP-серверами
+= Злоумышленник может поднять свой DHCP-сервер и выдать клиентам свой шлюз. DHCP Snooping делит порты на trusted (где разрешены ответы DHCP) и untrusted (где ответы блокируются).
+
+Вопрос: Что такое «trusted» порт в контексте DHCP Snooping?
++ Порт, через который разрешено передавать DHCP-ответы (Offer, Ack)
+- Порт, к которому подключен клиент
+- Порт, который автоматически блокируется при ошибке
+- Порт, используемый только для управления
+= К trusted-портам подключаются легитимные DHCP-серверы и вышестоящие устройства (uplink). DHCP-ответы, приходящие на untrusted-порт, отбрасываются.
+
+Вопрос: Что такое «binding table» в DHCP Snooping?
++ Таблица соответствий IP-адреса, MAC-адреса, VLAN и порта, изученных из DHCP-обмена
+- Таблица маршрутизации
+- Таблица MAC-адресов коммутатора
+- Список заблокированных IP-адресов
+= Binding table (таблица привязок) строится на основе перехваченных DHCP-сообщений. Она используется DAI и IP Source Guard для проверки легитимности трафика.
+
+Вопрос: Какую атаку предотвращает Dynamic ARP Inspection (DAI)?
++ ARP-спуфинг (подмену ARP-ответов для перехвата трафика)
+- DHCP-спуфинг
+- MAC-flooding
+- STP-атаки
+= DAI проверяет ARP-пакеты на соответствие записям в binding table. Если ARP-ответ содержит неверную пару IP-MAC, он отбрасывается, что блокирует классический man-in-the-middle через ARP poisoning.
+
+Вопрос: Для работы DAI обязательно должна быть включена другая функция. Какая?
++ DHCP Snooping
+- STP
+- QoS
+- NAT
+= DAI использует binding table, которую строит DHCP Snooping. Без DHCP Snooping таблица пуста (если не настроены статические привязки), и DAI не сможет проверять пакеты.
+
+Вопрос: На каких портах DAI проверяет ARP-пакеты?
++ На untrusted-портах
+- На trusted-портах
+- На всех портах без исключения
+- Только на trunk-портах
+= ARP-пакеты, приходящие на trusted-порты, не проверяются (считаются легитимными). Проверка выполняется на untrusted-портах, где подключены конечные хосты.
+
+Вопрос: Какую проблему решает IP Source Guard?
++ Блокирует трафик с IP-адресом, который не соответствует записи в binding table
+- Шифрует IP-трафик
+- Ускоряет маршрутизацию
+- Предотвращает петли на L2
+= IP Source Guard проверяет source IP (и опционально source MAC) каждого пакета на untrusted-порту. Если пара IP-MAC не найдена в binding table, пакет отбрасывается. Это предотвращает IP-спуфинг.
+
+Вопрос: В чем отличие IP Source Guard от DAI?
++ IP Source Guard проверяет весь IP-трафик, а DAI — только ARP-пакеты
+- IP Source Guard проверяет только ARP, а DAI — весь трафик
+- Они полностью идентичны
+- IP Source Guard работает на L3, DAI на L2
+= DAI сфокусирован на ARP (L2-протокол). IP Source Guard фильтрует любые IP-пакеты (L3) на основе source-адреса. Оба используют одну и ту же binding table.
+
+Вопрос: Можно ли использовать DAI и IP Source Guard без DHCP (в сети со статическими IP)?
++ Да, но требуется вручную создать статические записи в binding table
+- Нет, они работают только с DHCP
+- Да, они автоматически определят легитимные адреса
+- Нет, без DHCP они блокируют весь трафик
+= Если адреса назначаются статически, DHCP Snooping не сможет построить таблицу. В этом случае администратор создает статические привязки (ip source binding) вручную.
+
+Вопрос: Что произойдет с клиентом, который вручную прописал себе IP-адрес, не входящий в binding table, при включенном IP Source Guard?
++ Его трафик будет заблокирован
+- Он получит доступ к сети
+- Коммутатор автоматически добавит его в таблицу
+- Его MAC-адрес будет заблокирован навсегда
+= IP Source Guard отбрасывает пакеты, source IP которых отсутствует в binding table. Клиент не сможет передавать данные, пока не получит адрес через DHCP или пока администратор не добавит статическую запись.
+
+Вопрос: Зачем нужен DHCP Option 82?
++ Для передачи информации о порте и VLAN, к которому подключен клиент, на DHCP-сервер
+- Для шифрования DHCP-сообщений
+- Для ускорения выдачи адресов
+- Для балансировки между серверами
+= Option 82 (DHCP Relay Agent Information) позволяет коммутатору добавлять в DHCP-запрос информацию о физическом порте. DHCP-сервер может использовать это для выдачи адреса из нужного пула.
+
+Вопрос: Какую атаку предотвращает DHCP Snooping на untrusted-портах?
++ DHCP-спуфинг (подмену DHCP-сервера)
+- ARP-спуфинг
+- MAC-flooding
+- VLAN Hopping
+= Если на untrusted-порт приходит DHCP Offer или Ack (ответ сервера), коммутатор отбрасывает его. Это не позволяет злоумышленнику выдать себя за DHCP-сервер.
+
+Вопрос: Что такое «DHCP starvation» и как с ним борется Port Security?
++ Атака, при которой злоумышленник исчерпывает пул адресов DHCP, отправляя множество запросов с разными MAC; Port Security ограничивает количество MAC на порту
+- Атака на DNS-сервер; защита — DNSSEC
+- Атака на STP; защита — BPDU Guard
+- Атака на ARP; защита — DAI
+= При starvation злоумышленник генерирует тысячи DHCP-запросов с поддельными MAC-адресами, заставляя сервер выдать все адреса. Port Security ограничивает число MAC на порту, предотвращая это.
+
+Вопрос: Может ли DAI блокировать легитимный ARP-пакет от устройства, которое только что подключилось и еще не получило IP по DHCP?
++ Да, если запись в binding table еще не создана (пакет придет раньше, чем завершится DHCP-обмен)
+- Нет, DAI всегда пропускает первые ARP-пакеты
+- Нет, DAI не проверяет ARP от новых устройств
+- Да, но только если включен IP Source Guard
+= Binding table обновляется после успешного DHCP-обмена. Если устройство отправляет ARP до завершения DHCP, записи для него еще нет, и DAI может отбросить пакет. На практике это редкое явление, но возможное.
+
+Вопрос: Какой тип трафика анализирует IP Source Guard?
++ Все IP-пакеты, приходящие на untrusted-порт
+- Только ARP-пакеты
+- Только DHCP-пакеты
+- Только ICMP-пакеты
+= IP Source Guard проверяет source IP (и MAC, если включено) в каждом IP-пакете. Это более широкий фильтр, чем DAI.
+
+Вопрос: Зачем в binding table хранится VLAN?
++ Потому что один и тот же IP-адрес может использоваться в разных VLAN (изолированные домены)
+- Потому что VLAN влияет на скорость передачи
+- Потому что без VLAN таблица не помещается в память
+- Потому что VLAN определяет MAC-адрес
+= Разные VLAN — это разные широковещательные домены, и в них могут существовать одинаковые IP-адреса. Привязка должна учитывать VLAN, чтобы не блокировать легитимный трафик в другом VLAN.
+
+Вопрос: Что произойдет, если администратор отключит DHCP Snooping, но оставит включенным DAI?
++ DAI перестанет работать (или будет блокировать весь ARP-трафик, если нет статических привязок)
+- DAI продолжит работать без изменений
+- DAI автоматически включит DHCP Snooping
+- Ничего не изменится
+= DAI зависит от binding table, которую наполняет DHCP Snooping. Без DHCP Snooping таблица не обновляется (кроме статических записей), и DAI не сможет проверять пакеты.
+
+Вопрос: В чем смысл разделения портов на trusted и untrusted в контексте этих технологий?
++ Ограничить зону проверки портами, к которым подключены конечные пользователи, и не проверять трафик от доверенных устройств
+- Ускорить работу коммутатора
+- Упростить настройку VLAN
+- Автоматически назначать IP-адреса
+= Доверенные порты (к серверам, uplink) не проверяются, чтобы не блокировать легитимный трафик и не создавать избыточную нагрузку. Untrusted-порты (к пользователям) проверяются.
+
+Вопрос: Может ли злоумышленник обойти DAI, отправив ARP-пакет с правильной парой IP-MAC, но с другого порта?
++ Да, если binding table не привязана к порту (в некоторых реализациях), или если злоумышленник подключен к trusted-порту
+- Нет, DAI всегда проверяет порт
+- Нет, DAI проверяет только MAC
+- Да, DAI не проверяет ARP-ответы
+= В классической реализации Cisco DAI проверяет IP-MAC-VLAN-Port. Если запись в binding table содержит другой порт, пакет будет отброшен. Однако если злоумышленник получил доступ к trusted-порту, проверка не выполняется.
+
+Вопрос: Что такое «ARP Inspection» в некоторых вендорских реализациях?
++ То же самое, что Dynamic ARP Inspection (DAI)
+- Проверка ARP-запросов от шлюза
+- Протокол маршрутизации
+- Метод сжатия ARP-трафика
+= DAI и ARP Inspection — синонимы для функции проверки ARP-пакетов на соответствие binding table.
+# Multicast - Теория
+Вопрос: Какой диапазон IPv4-адресов зарезервирован для multicast?
++ 224.0.0.0/4 (224.0.0.0 – 239.255.255.255)
+- 192.168.0.0/16
+- 10.0.0.0/8
+- 127.0.0.0/8
+= Multicast-адреса в IPv4 находятся в диапазоне класса D: от 224.0.0.0 до 239.255.255.255. Первые 4 бита — 1110.
+
+Вопрос: Что такое «группа multicast»?
++ Логическая группа получателей, которые подписались на определённый multicast-адрес
+- Физическая группа коммутаторов
+- Группа IP-адресов, выделенных для сервера
+- Список MAC-адресов в таблице коммутации
+= Multicast-группа идентифицируется multicast-адресом. Отправитель посылает один пакет, а сеть доставляет его всем подписчикам этой группы.
+
+Вопрос: В чем отличие multicast от broadcast?
++ Multicast доставляется только подписчикам группы, broadcast — всем устройствам в подсети
+- Multicast использует TCP, broadcast — UDP
+- Multicast работает только в IPv6
+- Broadcast быстрее multicast
+= Broadcast (например, 255.255.255.255) получают все хосты в широковещательном домене. Multicast получают только те, кто явно подписался на группу.
+
+Вопрос: Какой протокол используется хостами для сообщения сети о желании получать multicast-трафик?
++ IGMP (Internet Group Management Protocol)
+- PIM
+- OSPF
+- ARP
+= IGMP используется между хостом и локальным маршрутизатором (или коммутатором с IGMP Snooping). Хост отправляет IGMP Report, чтобы подписаться на группу.
+
+Вопрос: В чем разница между IGMP Snooping и IGMP (без Snooping)?
++ IGMP Snooping выполняется на коммутаторе (L2) для оптимизации рассылки, IGMP — протокол между хостом и маршрутизатором (L3)
+- IGMP Snooping — это протокол маршрутизации, IGMP — протокол L2
+- Они идентичны
+- IGMP работает только в IPv6
+= Без IGMP Snooping коммутатор рассылает multicast во все порты VLAN (как broadcast). Snooping «подслушивает» IGMP-сообщения и строит таблицу портов, за которыми есть подписчики.
+
+Вопрос: Что такое PIM (Protocol Independent Multicast)?
++ Протокол маршрутизации multicast, который не зависит от конкретного протокола unicast-маршрутизации
+- Протокол управления группами хостов
+- Протокол шифрования multicast-трафика
+- Протокол для назначения multicast-адресов
+= PIM использует таблицу маршрутизации unicast (OSPF, BGP и т.д.) для построения дерева доставки multicast, но сам не строит unicast-маршруты.
+
+Вопрос: В чем отличие PIM Dense Mode (PIM-DM) от PIM Sparse Mode (PIM-SM)?
++ PIM-DM предполагает, что получатели есть везде, и рассылает трафик с последующей отсечкой; PIM-SM строит дерево только к явно подписавшимся получателям
+- PIM-DM использует TCP, PIM-SM — UDP
+- PIM-DM работает только в IPv6
+- PIM-DM не требует IGMP
+= PIM-DM (Dense Mode) flood-and-prune: трафик сначала идет во все порты, затем ветки без получателей отсекаются. PIM-SM (Sparse Mode) строит дерево от Rendezvous Point только к тем, кто явно запросил группу.
+
+Вопрос: Что такое RPF (Reverse Path Forwarding) в multicast?
++ Механизм предотвращения петель: пакет принимается только если он пришел с интерфейса, который является лучшим путем к источнику
+- Механизм шифрования multicast-трафика
+- Протокол назначения multicast-адресов
+- Метод сжатия заголовков
+= RPF проверяет, что multicast-пакет пришел по тому же интерфейсу, который используется для unicast-маршрута к источнику. Если пакет пришел с «неправильного» интерфейса, он отбрасывается.
+
+Вопрос: Что такое «Rendezvous Point» (RP) в PIM-SM?
++ Точка встречи, через которую изначально проходит multicast-трафик, пока не построено оптимальное дерево
+- Маршрутизатор, который назначает multicast-адреса
+- Коммутатор, который выполняет IGMP Snooping
+- Сервер, который хранит список групп
+= В PIM-SM отправитель регистрируется у RP, а получатели присоединяются к дереву через RP. После этого может быть выполнено переключение на оптимальное дерево (SPT) напрямую к источнику.
+
+Вопрос: Что такое «multicast routing table»?
++ Таблица, которая определяет, на какие интерфейсы пересылать multicast-трафик для каждой группы
+- Таблица MAC-адресов
+- Таблица ARP
+- Таблица VLAN
+= Multicast routing table содержит записи вида (S, G) или (*, G): источник, группа и список исходящих интерфейсов (oilist).
+
+Вопрос: Что означает запись (*, G) в multicast-таблице?
++ Все источники для группы G
+- Конкретный источник S для группы G
+- Широковещательный адрес
+- Служебный multicast-адрес
+= (*, G) означает «любой источник, группа G». Используется в PIM-SM на разделяемом дереве (shared tree). (S, G) означает конкретный источник.
+
+Вопрос: Зачем нужен IGMP Querier?
++ Чтобы периодически опрашивать хосты и определять, какие группы еще активны
+- Чтобы шифровать IGMP-сообщения
+- Чтобы назначать multicast-адреса
+- Чтобы маршрутизировать multicast между VLAN
+= IGMP Querier (обычно маршрутизатор или коммутатор с этой функцией) отправляет IGMP Query. Хосты отвечают Report. Если ответов нет, группа удаляется из таблицы.
+
+Вопрос: Может ли multicast-трафик пересекать границы VLAN без маршрутизатора?
++ Нет, для передачи multicast между VLAN требуется multicast-маршрутизация (PIM)
+- Да, коммутатор автоматически передает multicast между VLAN
+- Да, если включен IGMP Snooping
+- Да, если включен DHCP Snooping
+= Multicast, как и broadcast, ограничен широковещательным доменом (VLAN). Для передачи между VLAN нужен L3-маршрутизатор с PIM.
+
+Вопрос: Что произойдет, если хост отправит IGMP Leave для группы, но другие хосты в том же VLAN все еще подписаны на нее?
++ Трафик продолжит поступать, так как есть другие подписчики (если IGMP Snooping корректно обрабатывает Leave)
+- Трафик прекратится для всех
+- Коммутатор перезагрузится
+- Группа будет удалена из таблицы
+= IGMP Snooping (или Querier) проверяет, есть ли другие подписчики. Если да, трафик продолжает идти. Если нет — рассылка прекращается.
+
+Вопрос: В чем преимущество multicast перед unicast для доставки видеопотока большой аудитории?
++ Один поток передается по сети независимо от количества получателей, экономя пропускную способность
+- Multicast гарантирует доставку (как TCP)
+- Multicast шифрует данные
+- Multicast не требует IP-адресации
+= При unicast сервер отправляет отдельную копию каждому получателю (N копий). При multicast — одну копию, которая размножается в сети только там, где есть подписчики.
+
+Вопрос: Какой MAC-адрес соответствует multicast IP 224.0.0.1?
++ 01:00:5E:00:00:01
+- FF:FF:FF:FF:FF:FF
+- 00:00:5E:00:00:01
+- 01:00:5E:7F:00:01
+= Multicast MAC начинается с 01:00:5E. Младшие 23 бита IP-адреса копируются в младшие 23 бита MAC. Для 224.0.0.1 это 01:00:5E:00:00:01.
+
+Вопрос: Что такое «multicast storm» и как от него защититься?
++ Лавинообразная рассылка multicast-трафика; защита — IGMP Snooping и ограничение скорости (multicast storm control)
+- Шифрование multicast-трафика
+- Протокол маршрутизации
+- Метод сжатия
+= Если IGMP Snooping не включен, multicast рассылается как broadcast. При большом объеме это загружает сеть. Storm control ограничивает долю multicast-трафика на порту.
+
+Вопрос: Какой протокол используется для анонса multicast-групп между маршрутизаторами?
++ PIM
+- IGMP
+- ARP
+- DHCP
+= IGMP работает между хостом и маршрутизатором. PIM — между маршрутизаторами для построения дерева доставки.
+
+Вопрос: Можно ли использовать multicast в IPv6?
++ Да, в IPv6 multicast является встроенной частью протокола (заменяет broadcast)
+- Нет, IPv6 не поддерживает multicast
+- Да, но только для служебных сообщений
+- Нет, multicast существует только в IPv4
+= В IPv6 нет broadcast. Все функции broadcast (например, ARP) заменены multicast (NDP использует multicast).
+# QoS - Теория
+Вопрос: Что такое QoS (Quality of Service)?
++ Набор механизмов для обеспечения приоритета и гарантий для разных типов трафика
+- Протокол шифрования
+- Метод сжатия данных
+- Тип VLAN
+= QoS позволяет differentiate трафик: голос получает приоритет, файлообмен — нет. Это достигается через классификацию, маркировку, очереди и ограничение скорости.
+
+Вопрос: Что такое DSCP?
++ 6-битное поле в IP-заголовке для маркировки класса обслуживания
+- 3-битное поле в Ethernet-заголовке
+- Протокол маршрутизации
+- Метод шифрования
+= DSCP (Differentiated Services Code Point) — 6 бит в поле ToS IPv4 (или Traffic Class IPv6). Позволяет разметить до 64 классов трафика.
+
+Вопрос: Что такое CoS?
++ 3-битное поле в 802.1Q теге Ethernet-кадра для маркировки приоритета
+- 6-битное поле в IP-заголовке
+- Протокол маршрутизации
+- Метод сжатия
+= CoS (Class of Service) используется на L2. 3 бита позволяют задать 8 уровней приоритета (0-7). Работает только в тегированных кадрах (802.1Q).
+
+Вопрос: В чем отличие модели DiffServ от IntServ?
++ DiffServ классифицирует трафик по классам без резервирования ресурсов, IntServ резервирует ресурсы для каждого потока
+- DiffServ использует RSVP, IntServ — нет
+- DiffServ работает только на L2, IntServ — на L3
+- Они идентичны
+= IntServ (Integrated Services) использует RSVP для резервирования полосы под каждый поток (плохо масштабируется). DiffServ (Differentiated Services) маркирует пакеты и применяет политики к классам, а не к отдельным потокам.
+
+Вопрос: Что такое PQ (Priority Queuing)?
++ Механизм, при котором один класс трафика получает абсолютный приоритет над остальными
+- Механизм равномерного распределения
+- Механизм шифрования
+- Механизм маршрутизации
+= PQ обслуживает приоритетную очередь первой. Если в ней есть пакеты, остальные очереди не обслуживаются. Проблема: возможна «голодовка» низкоприоритетного трафика.
+
+Вопрос: Что такое WFQ (Weighted Fair Queuing)?
++ Механизм, который распределяет пропускную способность между потоками пропорционально их весам
+- Механизм абсолютного приоритета
+- Механизм шифрования
+- Механизм маршрутизации
+= WFQ автоматически классифицирует трафик по потокам и выделяет каждому долю полосы пропорционально весу (обычно зависит от размера пакета и приоритета IP). Не требует ручной настройки классов.
+
+Вопрос: Что такое CBWFQ (Class-Based Weighted Fair Queuing)?
++ Механизм, который позволяет вручную определить классы трафика и выделить каждому гарантированную полосу
+- Механизм абсолютного приоритета
+- Механизм шифрования
+- Механизм маршрутизации
+= CBWFQ расширяет WFQ: администратор создает до 64 классов (по ACL, протоколу, интерфейсу) и для каждого задает минимальную гарантированную пропускную способность.
+
+Вопрос: Что такое LLQ (Low Latency Queuing)?
++ Механизм, который добавляет строгую приоритетную очередь к CBWFQ для чувствительного к задержкам трафика (голос)
+- Механизм шифрования
+- Механизм маршрутизации
+- Механизм сжатия
+= LLQ = PQ + CBWFQ. Приоритетная очередь (для голоса) обслуживается первой, но ограничена по полосе (policing), чтобы не «заморить» остальные классы. CBWFQ обслуживает остальные классы с гарантиями.
+
+Вопрос: Какой механизм очереди лучше всего подходит для голосового трафика?
++ LLQ
+- FIFO
+- WFQ
+- CQ
+= LLQ обеспечивает минимальную задержку и джиттер для голоса, одновременно давая гарантии другим классам. PQ тоже дает приоритет, но без ограничения полосы, что опасно.
+
+Вопрос: Что такое «policing» (полисинг) в QoS?
++ Ограничение скорости с отбрасыванием или перемаркировкой превышающих пакетов
+- Буферизация превышающих пакетов
+- Шифрование трафика
+- Маршрутизация
+= Policer измеряет скорость и при превышении лимита либо отбрасывает пакеты, либо понижает их приоритет (remark). Не буферизует.
+
+Вопрос: Что такое «shaping» (шейпинг)?
++ Ограничение скорости с буферизацией превышающих пакетов для сглаживания всплесков
+- Отбрасывание превышающих пакетов
+- Шифрование трафика
+- Маршрутизация
+= Shaper буферизует пакеты, превышающие лимит, и отправляет их позже. Это сглаживает трафик, но добавляет задержку. Policer — отбрасывает.
+
+Вопрос: Что такое WRED (Weighted Random Early Detection)?
++ Механизм предотвращения перегрузки, который начинает случайно отбрасывать пакеты до заполнения очереди
+- Механизм шифрования
+- Механизм маршрутизации
+- Механизм сжатия
+= WRED отслеживает среднюю длину очереди. При приближении к порогу заполнения он начинает случайно отбрасывать пакеты (с учетом приоритета), чтобы избежать «tail drop» и синхронизации TCP-потоков.
+
+Вопрос: В чем проблема «tail drop»?
++ При заполнении очереди отбрасываются все новые пакеты, что может вызвать глобальную синхронизацию TCP и снижение пропускной способности
+- Пакеты шифруются неправильно
+- Очередь работает быстрее
+- Пакеты не доставляются
+= При tail drop, когда очередь заполнена, все новые пакеты отбрасываются. Это может заставить множество TCP-потоков одновременно снизить скорость (global synchronization), что снижает общую утилизацию канала.
+
+Вопрос: Что такое «trust boundary» в QoS?
++ Точка в сети, где маркировка трафика считается доверенной и не перепроверяется
+- Граница между VLAN
+- Граница между L2 и L3
+- Точка входа в сеть
+= Trust boundary — это устройство (обычно IP-телефон или коммутатор доступа), которому доверяют маркировку DSCP/CoS. За этой точкой маркировка сохраняется, а не перезаписывается.
+
+Вопрос: Зачем нужна классификация трафика перед применением QoS?
++ Чтобы определить, к какому классу относится пакет, и применить соответствующую политику
+- Чтобы зашифровать трафик
+- Чтобы ускорить маршрутизацию
+- Чтобы сжать данные
+= Классификация (по ACL, DSCP, портам, протоколам) позволяет выделить голос, видео, бизнес-приложения и т.д. Без классификации QoS не может работать.
+
+Вопрос: Что произойдет, если голосовой трафик не помечен и не классифицирован?
++ Он попадет в класс по умолчанию (best effort) и может испытывать задержки при перегрузке
+- Он автоматически получит высший приоритет
+- Он будет отброшен
+- Он будет зашифрован
+= Без маркировки (DSCP EF, например) голос обрабатывается как обычный трафик и не получает приоритета в очередях.
+
+Вопрос: Какой DSCP обычно используется для голосового трафика?
++ EF (Expedited Forwarding, DSCP 46)
+- AF11 (DSCP 10)
+- CS1 (DSCP 8)
+- Default (DSCP 0)
+= EF (46) рекомендуется для голоса. Он дает минимальную задержку и джиттер. AF41 (34) часто используется для видео.
+
+Вопрос: Что такое «policer» на интерфейсе?
++ Механизм, который ограничивает входящую или исходящую скорость и отбрасывает/перемаркирует превышение
+- Механизм буферизации
+- Механизм шифрования
+- Механизм маршрутизации
+= Policer применяется к трафику на интерфейсе. Если скорость превышает заданную (CIR), пакеты отбрасываются или перемаркируются.
+
+Вопрос: В чем отличие CIR от PIR в контексте QoS?
++ CIR — гарантированная скорость, PIR — максимально возможная скорость (с учетом burst)
+- CIR — максимальная скорость, PIR — гарантированная
+- Они идентичны
+- CIR работает только на L2, PIR — на L3
+= CIR (Committed Information Rate) — скорость, которая гарантируется. PIR (Peak Information Rate) — скорость, до которой трафик может достигать при наличии свободной полосы (превышение CIR).
+
+Вопрос: Можно ли применять QoS к трафику, который уже помечен недоверенным устройством?
++ Да, но обычно маркировку с недоверенных портов сбрасывают или перемаркируют
+- Нет, QoS не работает с помеченным трафиком
+- Да, и маркировка всегда сохраняется
+- Нет, QoS игнорирует маркировку
+= Если порт не является trust boundary, маркировка от подключенного устройства может быть подделана. Поэтому на таких портах DSCP/CoS обычно сбрасывают в 0 или перемаркируют в соответствии с политикой.
