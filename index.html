@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Тест Сетевого Инженера</title>
+    <title>Тренажер Сетевого Инженера</title>
     <style>
         :root {
             --bg: #f2f2f7;
@@ -15,6 +15,8 @@
             --gray: #8e8e93;
             --explanation-bg: #e5f1ff;
             --explanation-text: #004080;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -24,6 +26,7 @@
                 --gray: #98989d;
                 --explanation-bg: #0a2a4a;
                 --explanation-text: #8cc4ff;
+                --code-bg: #000000;
             }
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,7 +43,7 @@
         }
         .container {
             width: 100%;
-            max-width: 500px;
+            max-width: 600px;
             background: var(--card);
             border-radius: 16px;
             padding: 24px;
@@ -89,7 +92,22 @@
             margin-bottom: 12px;
             font-weight: 600;
         }
-        .question-text { font-size: 18px; font-weight: 500; margin-bottom: 24px; line-height: 1.4; }
+        
+        /* Стиль для кода/конфигурации */
+        .question-text { 
+            font-size: 17px; 
+            font-weight: 500; 
+            margin-bottom: 24px; 
+            line-height: 1.5; 
+            white-space: pre-wrap; /* Сохраняет переносы строк */
+            font-family: "Consolas", "Courier New", monospace;
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            word-break: break-word;
+        }
         
         .option {
             display: block;
@@ -152,18 +170,6 @@
         .topics-to-review ul { padding-left: 20px; margin-bottom: 0; }
         .topics-to-review li { margin-bottom: 8px; color: var(--text); }
 
-        .history-item {
-            background: var(--bg);
-            padding: 12px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .history-date { font-size: 12px; color: var(--gray); }
-        .history-score { font-weight: bold; }
-
         .hidden { display: none !important; }
     </style>
 </head>
@@ -171,16 +177,20 @@
 
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <div class="container" id="start-screen">
-    <h1>Тест Сетевого Инженера</h1>
+    <h1>Тренажер Сетевого Инженера</h1>
     <p class="subtitle" id="total-count">Загрузка базы...</p>
     
-    <label for="topic-select" style="font-size:14px; color:var(--gray);">Выберите тему (или оставьте "Все темы"):</label>
+    <div style="background: var(--bg); padding: 12px; border-radius: 12px; font-size: 14px; margin-bottom: 20px; color: var(--gray);">
+        Режим тренировки: вопросы, в которых вы чаще ошибаетесь, будут появляться чаще. Мы учимся на ошибках.
+    </div>
+
+    <label for="topic-select" style="font-size:14px; color:var(--gray);">Выберите тему:</label>
     <select id="topic-select">
-        <option value="all">Все темы (20 случайных вопросов)</option>
+        <option value="all">Все темы</option>
     </select>
     
-    <button class="btn" id="start-btn" onclick="startTest()" disabled>Начать тест</button>
-    <button class="btn btn-secondary" onclick="showHistory()">История результатов</button>
+    <button class="btn" id="start-btn" onclick="startTest()" disabled>Начать тренировку</button>
+    <button class="btn btn-secondary" onclick="resetStats()">Сбросить прогресс обучения</button>
 </div>
 
 <!-- ЭКРАН ТЕСТА -->
@@ -202,7 +212,7 @@
 <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
 <div class="container hidden" id="result-screen">
     <div class="result">
-        <h1 id="result-title">Результат</h1>
+        <h1 id="result-title">Тренировка завершена</h1>
         
         <div class="level-badge" id="level-display">Уровень</div>
         
@@ -210,19 +220,12 @@
         <p id="score-percent" style="color:var(--gray); margin-bottom:24px;"></p>
 
         <div id="review-section" class="topics-to-review hidden">
-            <h3>Что стоит подтянуть:</h3>
+            <h3>Темы, требующие внимания:</h3>
             <ul id="review-list"></ul>
         </div>
         
         <button class="btn" onclick="goToStart()" style="margin-top: 24px;">На главный экран</button>
     </div>
-</div>
-
-<!-- ЭКРАН ИСТОРИИ -->
-<div class="container hidden" id="history-screen">
-    <h1>История результатов</h1>
-    <div id="history-list" style="margin-top: 20px;"></div>
-    <button class="btn btn-secondary" onclick="goToStart()" style="margin-top: 24px;">Назад</button>
 </div>
 
 <script>
@@ -233,6 +236,9 @@
     let isAnswered = false;
     let topicStats = {}; 
     let selectedTopic = "all";
+    
+    // Хранилище статистики: { "текст вопроса": { weight: 1, correct: 0, wrong: 0 } }
+    let srsStats = {}; 
 
     // --- ЗАГРУЗКА ВОПРОСОВ ---
     async function loadQuestions() {
@@ -245,32 +251,38 @@
             let currentQ = null;
             
             for (let line of lines) {
-                line = line.trim();
-                if (!line) continue;
+                // Не тримим полностью, чтобы сохранить отступы в конфигах, но проверяем начало
+                let trimmed = line.trim();
+                if (!trimmed) continue;
                 
-                if (line.startsWith('#')) {
-                    currentTopic = line.replace(/#/g, '').trim();
-                } else if (line.startsWith('Вопрос:')) {
+                if (trimmed.startsWith('#')) {
+                    currentTopic = trimmed.replace(/#/g, '').trim();
+                } else if (trimmed.startsWith('Вопрос:')) {
                     if (currentQ) allQuestions.push(currentQ);
                     currentQ = {
                         topic: currentTopic,
-                        text: line.replace('Вопрос:', '').trim(),
+                        text: trimmed.replace('Вопрос:', '').trim(),
                         options: [],
                         answer: null,
                         explanation: ""
                     };
-                } else if (line.startsWith('+')) {
+                } else if (trimmed.startsWith('+')) {
                     if (currentQ) {
-                        currentQ.answer = line.replace('+', '').trim();
+                        currentQ.answer = trimmed.replace('+', '').trim();
                         currentQ.options.push(currentQ.answer);
                     }
-                } else if (line.startsWith('-')) {
+                } else if (trimmed.startsWith('-')) {
                     if (currentQ) {
-                        currentQ.options.push(line.replace('-', '').trim());
+                        currentQ.options.push(trimmed.replace('-', '').trim());
                     }
-                } else if (line.startsWith('=')) {
+                } else if (trimmed.startsWith('=')) {
                     if (currentQ) {
-                        currentQ.explanation = line.replace('=', '').trim();
+                        currentQ.explanation = trimmed.replace('=', '').trim();
+                    }
+                } else if (currentQ && !trimmed.startsWith('#')) {
+                    // Если это продолжение текста вопроса (многострочный конфиг)
+                    if (currentQ.answer === null) {
+                        currentQ.text += '\n' + line.trimRight();
                     }
                 }
             }
@@ -278,7 +290,13 @@
             
             allQuestions = allQuestions.filter(q => q.answer && q.options.length >= 2);
             
-            // Заполняем выпадающий список тем
+            // Восстанавливаем статистику
+            const savedStats = localStorage.getItem('srsStats');
+            if (savedStats) {
+                srsStats = JSON.parse(savedStats);
+            }
+
+            // Заполняем список тем
             const topics = [...new Set(allQuestions.map(q => q.topic))].sort();
             const select = document.getElementById('topic-select');
             topics.forEach(t => {
@@ -294,27 +312,26 @@
             }
         } catch (e) {
             console.error(e);
-            document.getElementById('total-count').innerText = "Ошибка загрузки базы вопросов";
+            document.getElementById('total-count').innerText = "Ошибка загрузки базы";
         }
     }
 
     // --- УТИЛИТЫ ---
-    function shuffle(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
     function goToStart() {
         document.getElementById('result-screen').classList.add('hidden');
-        document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('quiz-screen').classList.add('hidden');
         document.getElementById('start-screen').classList.remove('hidden');
     }
 
-    // --- ЛОГИКА ТЕСТА ---
+    function resetStats() {
+        if (confirm("Вы уверены? Весь прогресс обучения будет удален.")) {
+            srsStats = {};
+            localStorage.removeItem('srsStats');
+            alert("Прогресс сброшен.");
+        }
+    }
+
+    // --- ЛОГИКА ТЕСТА (SPACED REPETITION) ---
     function startTest() {
         selectedTopic = document.getElementById('topic-select').value;
         
@@ -328,14 +345,34 @@
             return;
         }
 
+        // Сортируем пул по "весу" (приоритету)
+        // Чем выше вес, тем чаще вопрос должен появляться.
+        // Вес = 1 (новый вопрос) + (ошибки * 3) - (правильные ответы * 0.5)
+        
+        let weightedPool = pool.map(q => {
+            let stat = srsStats[q.text] || { correct: 0, wrong: 0 };
+            let weight = 1 + (stat.wrong * 3) - (stat.correct * 0.5);
+            if (weight < 1) weight = 1; // Минимальный вес, чтобы не исчезал совсем
+            return { q, weight };
+        });
+
+        // Сортируем по убыванию веса (самые проблемные вопросы вверх)
+        weightedPool.sort((a, b) => b.weight - a.weight);
+        
+        // Берем первые 20 (или меньше, если пул маленький)
+        const testSize = Math.min(20, weightedPool.length);
+        // Перемешиваем выбранную двадцатку, чтобы внутри нее не было строгого порядка
+        testQuestions = weightedPool.slice(0, testSize).map(item => item.q);
+        
+        // Перемешиваем еще раз для разнообразия
+        for (let i = testQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [testQuestions[i], testQuestions[j]] = [testQuestions[j], testQuestions[i]];
+        }
+
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.add('hidden');
-        document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('quiz-screen').classList.remove('hidden');
-        
-        // Берем 20 вопросов, или меньше, если в теме их мало
-        const testSize = Math.min(20, pool.length);
-        testQuestions = shuffle([...pool]).slice(0, testSize);
         
         currentIndex = 0;
         score = 0;
@@ -349,7 +386,9 @@
         
         document.getElementById('progress').innerText = `Вопрос ${currentIndex + 1} из ${testQuestions.length}`;
         document.getElementById('q-topic').innerText = q.topic;
-        document.getElementById('q-text').innerText = q.text;
+        
+        // Для многострочных конфигов textContent безопаснее innerText
+        document.getElementById('q-text').textContent = q.text; 
         
         const expDiv = document.getElementById('q-explanation');
         expDiv.classList.add('hidden');
@@ -358,7 +397,8 @@
         const optionsDiv = document.getElementById('q-options');
         optionsDiv.innerHTML = '';
         
-        const shuffledOptions = shuffle([...q.options]);
+        // Перемешиваем варианты ответов
+        const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
         
         shuffledOptions.forEach(opt => {
             const btn = document.createElement('button');
@@ -369,7 +409,7 @@
         });
         
         document.getElementById('next-btn').classList.add('hidden');
-        document.getElementById('next-btn').innerText = (currentIndex === testQuestions.length - 1) ? 'Показать результат' : 'Далее';
+        document.getElementById('next-btn').innerText = (currentIndex === testQuestions.length - 1) ? 'Завершить' : 'Далее';
     }
 
     function checkAnswer(btn, selected, questionObj) {
@@ -381,16 +421,26 @@
         }
         topicStats[questionObj.topic].total++;
         
+        // Обновление SRS статистики
+        if (!srsStats[questionObj.text]) {
+            srsStats[questionObj.text] = { correct: 0, wrong: 0 };
+        }
+
         if (selected === questionObj.answer) {
             btn.classList.add('correct');
             score++;
             topicStats[questionObj.topic].correct++;
+            srsStats[questionObj.text].correct++;
         } else {
             btn.classList.add('wrong');
             document.querySelectorAll('.option').forEach(b => {
                 if (b.innerText === questionObj.answer) b.classList.add('correct');
             });
+            srsStats[questionObj.text].wrong++;
         }
+        
+        // Сохраняем SRS статистику
+        localStorage.setItem('srsStats', JSON.stringify(srsStats));
         
         if (questionObj.explanation) {
             const expDiv = document.getElementById('q-explanation');
@@ -407,18 +457,17 @@
             currentIndex++;
             renderQuestion();
         } else {
-            showResults(false);
+            showResults();
         }
     }
 
     function finishTest() {
-        if (confirm("Завершить тест досрочно?")) {
-            showResults(true);
+        if (confirm("Завершить тренировку досрочно?")) {
+            showResults();
         }
     }
 
-    // --- РЕЗУЛЬТАТЫ И ИСТОРИЯ ---
-    function showResults(isEarlyFinish) {
+    function showResults() {
         document.getElementById('quiz-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.remove('hidden');
         
@@ -433,22 +482,20 @@
 
         const percent = Math.round((score / answeredCount) * 100);
         
-        document.getElementById('result-title').innerText = isEarlyFinish ? "Тест завершен досрочно" : "Тест завершен";
         document.getElementById('score-display').innerText = `${score} / ${answeredCount}`;
         document.getElementById('score-display').className = `score ${percent >= 70 ? 'good' : 'bad'}`;
         document.getElementById('score-percent').innerText = `Правильно: ${percent}%`;
 
-        // Определение уровня
+        // Уровень (для мотивации)
         const levelDisplay = document.getElementById('level-display');
-        let levelText = "Trainee (Новичок)";
+        let levelText = "Ученик";
         let levelClass = "level-badge level-trainee";
         
-        if (percent >= 90) { levelText = "Senior"; levelClass = "level-badge level-senior"; }
-        else if (percent >= 70) { levelText = "Middle+"; levelClass = "level-badge level-middle"; }
-        else if (percent >= 50) { levelText = "Middle"; levelClass = "level-badge level-middle"; }
-        else if (percent >= 30) { levelText = "Junior"; levelClass = "level-badge level-junior"; }
+        if (percent >= 90) { levelText = "Эксперт"; levelClass = "level-badge level-senior"; }
+        else if (percent >= 70) { levelText = "Уверенный инженер"; levelClass = "level-badge level-middle"; }
+        else if (percent >= 50) { levelText = "Развивающийся"; levelClass = "level-badge level-middle"; }
         
-        levelDisplay.innerText = `Уровень: ${levelText}`;
+        levelDisplay.innerText = `Твой уровень: ${levelText}`;
         levelDisplay.className = levelClass;
 
         // Анализ тем
@@ -468,54 +515,6 @@
             }
         }
         reviewSection.classList.toggle('hidden', !hasWeakTopics);
-
-        // Сохранение в историю
-        saveToHistory({
-            date: new Date().toLocaleString(),
-            topic: selectedTopic === 'all' ? 'Все темы' : selectedTopic,
-            score: score,
-            total: answeredCount,
-            percent: percent,
-            level: levelText
-        });
-    }
-
-    function saveToHistory(record) {
-        let history = JSON.parse(localStorage.getItem('testHistory')) || [];
-        history.unshift(record); // Новые сверху
-        if (history.length > 20) history.pop(); // Храним последние 20
-        localStorage.setItem('testHistory', JSON.stringify(history));
-    }
-
-    function showHistory() {
-        document.getElementById('start-screen').classList.add('hidden');
-        document.getElementById('history-screen').classList.remove('hidden');
-        
-        const list = document.getElementById('history-list');
-        list.innerHTML = '';
-        
-        const history = JSON.parse(localStorage.getItem('testHistory')) || [];
-        
-        if (history.length === 0) {
-            list.innerHTML = '<p style="text-align:center; color:var(--gray);">История пуста</p>';
-            return;
-        }
-        
-        history.forEach(h => {
-            const div = document.createElement('div');
-            div.className = 'history-item';
-            div.innerHTML = `
-                <div>
-                    <div style="font-weight:bold; font-size:14px;">${h.topic}</div>
-                    <div class="history-date">${h.date}</div>
-                </div>
-                <div style="text-align:right;">
-                    <div class="history-score" style="color:${h.percent >= 70 ? 'var(--correct)' : 'var(--wrong)'}">${h.score}/${h.total} (${h.percent}%)</div>
-                    <div style="font-size:12px; color:var(--gray);">${h.level}</div>
-                </div>
-            `;
-            list.appendChild(div);
-        });
     }
 
     window.onload = loadQuestions;
