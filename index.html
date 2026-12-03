@@ -45,6 +45,7 @@
             border-radius: 16px;
             padding: 24px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
         }
         h1 { font-size: 24px; text-align: center; margin-bottom: 8px; }
         .subtitle { text-align: center; color: var(--gray); font-size: 14px; margin-bottom: 24px; }
@@ -64,8 +65,19 @@
             transition: opacity 0.2s;
         }
         .btn:active { opacity: 0.8; }
-        .btn-finish { background-color: var(--wrong); margin-top: 24px; }
-        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); margin-top: 12px; }
+        .btn-secondary { background-color: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--gray);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            margin-top: 10px;
+            appearance: none;
+        }
         
         .topic {
             font-size: 12px;
@@ -140,18 +152,38 @@
         .topics-to-review ul { padding-left: 20px; margin-bottom: 0; }
         .topics-to-review li { margin-bottom: 8px; color: var(--text); }
 
+        .history-item {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-date { font-size: 12px; color: var(--gray); }
+        .history-score { font-weight: bold; }
+
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
+<!-- ГЛАВНЫЙ ЭКРАН -->
 <div class="container" id="start-screen">
     <h1>Тест Сетевого Инженера</h1>
-    <p class="subtitle">20 случайных вопросов из базы</p>
-    <p style="text-align:center; color:var(--gray);" id="total-count">Загрузка базы...</p>
+    <p class="subtitle" id="total-count">Загрузка базы...</p>
+    
+    <label for="topic-select" style="font-size:14px; color:var(--gray);">Выберите тему (или оставьте "Все темы"):</label>
+    <select id="topic-select">
+        <option value="all">Все темы (20 случайных вопросов)</option>
+    </select>
+    
     <button class="btn" id="start-btn" onclick="startTest()" disabled>Начать тест</button>
+    <button class="btn btn-secondary" onclick="showHistory()">История результатов</button>
 </div>
 
+<!-- ЭКРАН ТЕСТА -->
 <div class="container hidden" id="quiz-screen">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <div id="progress" style="font-size:14px; color:var(--gray);">Вопрос 1 из 20</div>
@@ -167,6 +199,7 @@
     <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Далее</button>
 </div>
 
+<!-- ЭКРАН РЕЗУЛЬТАТОВ -->
 <div class="container hidden" id="result-screen">
     <div class="result">
         <h1 id="result-title">Результат</h1>
@@ -181,8 +214,15 @@
             <ul id="review-list"></ul>
         </div>
         
-        <button class="btn" onclick="startTest()" style="margin-top: 24px;">Пройти ещё раз</button>
+        <button class="btn" onclick="goToStart()" style="margin-top: 24px;">На главный экран</button>
     </div>
+</div>
+
+<!-- ЭКРАН ИСТОРИИ -->
+<div class="container hidden" id="history-screen">
+    <h1>История результатов</h1>
+    <div id="history-list" style="margin-top: 20px;"></div>
+    <button class="btn btn-secondary" onclick="goToStart()" style="margin-top: 24px;">Назад</button>
 </div>
 
 <script>
@@ -191,11 +231,10 @@
     let currentIndex = 0;
     let score = 0;
     let isAnswered = false;
-    
-    // Для отслеживания статистики по темам
     let topicStats = {}; 
+    let selectedTopic = "all";
 
-    // Обновленный парсер
+    // --- ЗАГРУЗКА ВОПРОСОВ ---
     async function loadQuestions() {
         try {
             const response = await fetch('questions.txt');
@@ -238,6 +277,17 @@
             if (currentQ) allQuestions.push(currentQ);
             
             allQuestions = allQuestions.filter(q => q.answer && q.options.length >= 2);
+            
+            // Заполняем выпадающий список тем
+            const topics = [...new Set(allQuestions.map(q => q.topic))].sort();
+            const select = document.getElementById('topic-select');
+            topics.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.innerText = t;
+                select.appendChild(opt);
+            });
+            
             document.getElementById('total-count').innerText = `Всего вопросов в базе: ${allQuestions.length}`;
             if (allQuestions.length > 0) {
                 document.getElementById('start-btn').disabled = false;
@@ -248,6 +298,7 @@
         }
     }
 
+    // --- УТИЛИТЫ ---
     function shuffle(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -256,15 +307,39 @@
         return array;
     }
 
+    function goToStart() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('history-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('start-screen').classList.remove('hidden');
+    }
+
+    // --- ЛОГИКА ТЕСТА ---
     function startTest() {
+        selectedTopic = document.getElementById('topic-select').value;
+        
+        let pool = allQuestions;
+        if (selectedTopic !== 'all') {
+            pool = allQuestions.filter(q => q.topic === selectedTopic);
+        }
+        
+        if (pool.length === 0) {
+            alert("В этой теме нет вопросов.");
+            return;
+        }
+
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('quiz-screen').classList.remove('hidden');
         
-        testQuestions = shuffle([...allQuestions]).slice(0, 20);
+        // Берем 20 вопросов, или меньше, если в теме их мало
+        const testSize = Math.min(20, pool.length);
+        testQuestions = shuffle([...pool]).slice(0, testSize);
+        
         currentIndex = 0;
         score = 0;
-        topicStats = {}; // Сброс статистики
+        topicStats = {};
         renderQuestion();
     }
 
@@ -301,7 +376,6 @@
         if (isAnswered) return;
         isAnswered = true;
         
-        // Инициализация статистики по теме
         if (!topicStats[questionObj.topic]) {
             topicStats[questionObj.topic] = { total: 0, correct: 0 };
         }
@@ -313,8 +387,7 @@
             topicStats[questionObj.topic].correct++;
         } else {
             btn.classList.add('wrong');
-            const btns = document.querySelectorAll('.option');
-            btns.forEach(b => {
+            document.querySelectorAll('.option').forEach(b => {
                 if (b.innerText === questionObj.answer) b.classList.add('correct');
             });
         }
@@ -338,27 +411,23 @@
         }
     }
 
-    // Функция досрочного завершения
     function finishTest() {
-        if (confirm("Вы уверены, что хотите завершить тест? Результат будет подсчитан по уже отвеченным вопросам.")) {
+        if (confirm("Завершить тест досрочно?")) {
             showResults(true);
         }
     }
 
+    // --- РЕЗУЛЬТАТЫ И ИСТОРИЯ ---
     function showResults(isEarlyFinish) {
         document.getElementById('quiz-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.remove('hidden');
         
-        // Подсчет общего количества отвеченных вопросов
         let answeredCount = 0;
-        for (let t in topicStats) {
-            answeredCount += topicStats[t].total;
-        }
+        for (let t in topicStats) answeredCount += topicStats[t].total;
         
         if (answeredCount === 0) {
-            alert("Вы не ответили ни на один вопрос. Возвращаемся на главный экран.");
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('start-screen').classList.remove('hidden');
+            alert("Вы не ответили ни на один вопрос.");
+            goToStart();
             return;
         }
 
@@ -366,41 +435,31 @@
         
         document.getElementById('result-title').innerText = isEarlyFinish ? "Тест завершен досрочно" : "Тест завершен";
         document.getElementById('score-display').innerText = `${score} / ${answeredCount}`;
-        
-        let scoreClass = percent >= 70 ? 'good' : 'bad';
-        document.getElementById('score-display').className = `score ${scoreClass}`;
+        document.getElementById('score-display').className = `score ${percent >= 70 ? 'good' : 'bad'}`;
         document.getElementById('score-percent').innerText = `Правильно: ${percent}%`;
 
         // Определение уровня
         const levelDisplay = document.getElementById('level-display');
-        if (percent >= 90) {
-            levelDisplay.innerText = "Уровень: Senior";
-            levelDisplay.className = "level-badge level-senior";
-        } else if (percent >= 70) {
-            levelDisplay.innerText = "Уровень: Middle+";
-            levelDisplay.className = "level-badge level-middle";
-        } else if (percent >= 50) {
-            levelDisplay.innerText = "Уровень: Middle";
-            levelDisplay.className = "level-badge level-middle";
-        } else if (percent >= 30) {
-            levelDisplay.innerText = "Уровень: Junior";
-            levelDisplay.className = "level-badge level-junior";
-        } else {
-            levelDisplay.innerText = "Уровень: Trainee (Новичок)";
-            levelDisplay.className = "level-badge level-trainee";
-        }
+        let levelText = "Trainee (Новичок)";
+        let levelClass = "level-badge level-trainee";
+        
+        if (percent >= 90) { levelText = "Senior"; levelClass = "level-badge level-senior"; }
+        else if (percent >= 70) { levelText = "Middle+"; levelClass = "level-badge level-middle"; }
+        else if (percent >= 50) { levelText = "Middle"; levelClass = "level-badge level-middle"; }
+        else if (percent >= 30) { levelText = "Junior"; levelClass = "level-badge level-junior"; }
+        
+        levelDisplay.innerText = `Уровень: ${levelText}`;
+        levelDisplay.className = levelClass;
 
         // Анализ тем
         const reviewSection = document.getElementById('review-section');
         const reviewList = document.getElementById('review-list');
         reviewList.innerHTML = '';
-        
         let hasWeakTopics = false;
         
         for (let topic in topicStats) {
             let stats = topicStats[topic];
             let topicPercent = (stats.correct / stats.total) * 100;
-            
             if (topicPercent < 70) {
                 hasWeakTopics = true;
                 const li = document.createElement('li');
@@ -408,12 +467,55 @@
                 reviewList.appendChild(li);
             }
         }
+        reviewSection.classList.toggle('hidden', !hasWeakTopics);
 
-        if (hasWeakTopics) {
-            reviewSection.classList.remove('hidden');
-        } else {
-            reviewSection.classList.add('hidden');
+        // Сохранение в историю
+        saveToHistory({
+            date: new Date().toLocaleString(),
+            topic: selectedTopic === 'all' ? 'Все темы' : selectedTopic,
+            score: score,
+            total: answeredCount,
+            percent: percent,
+            level: levelText
+        });
+    }
+
+    function saveToHistory(record) {
+        let history = JSON.parse(localStorage.getItem('testHistory')) || [];
+        history.unshift(record); // Новые сверху
+        if (history.length > 20) history.pop(); // Храним последние 20
+        localStorage.setItem('testHistory', JSON.stringify(history));
+    }
+
+    function showHistory() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('history-screen').classList.remove('hidden');
+        
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+        
+        const history = JSON.parse(localStorage.getItem('testHistory')) || [];
+        
+        if (history.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:var(--gray);">История пуста</p>';
+            return;
         }
+        
+        history.forEach(h => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.innerHTML = `
+                <div>
+                    <div style="font-weight:bold; font-size:14px;">${h.topic}</div>
+                    <div class="history-date">${h.date}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="history-score" style="color:${h.percent >= 70 ? 'var(--correct)' : 'var(--wrong)'}">${h.score}/${h.total} (${h.percent}%)</div>
+                    <div style="font-size:12px; color:var(--gray);">${h.level}</div>
+                </div>
+            `;
+            list.appendChild(div);
+        });
     }
 
     window.onload = loadQuestions;
