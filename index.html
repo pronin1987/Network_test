@@ -64,6 +64,8 @@
             transition: opacity 0.2s;
         }
         .btn:active { opacity: 0.8; }
+        .btn-finish { background-color: var(--wrong); margin-top: 24px; }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); margin-top: 12px; }
         
         .topic {
             font-size: 12px;
@@ -97,7 +99,6 @@
         .option.wrong { background: rgba(255, 59, 48, 0.2); border-color: var(--wrong); }
         .option:disabled { opacity: 0.8; cursor: default; }
         
-        /* Блок с пояснением */
         .explanation {
             margin-top: 16px;
             padding: 16px;
@@ -110,10 +111,35 @@
         }
 
         .result { text-align: center; }
-        .score { font-size: 56px; font-weight: 700; margin: 20px 0; }
+        .score { font-size: 48px; font-weight: 700; margin: 10px 0; }
         .score.good { color: var(--correct); }
         .score.bad { color: var(--wrong); }
         
+        .level-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 10px 0 20px 0;
+            color: white;
+        }
+        .level-junior { background-color: #ff9500; }
+        .level-middle { background-color: #007aff; }
+        .level-senior { background-color: #34c759; }
+        .level-trainee { background-color: #8e8e93; }
+
+        .topics-to-review {
+            text-align: left;
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .topics-to-review h3 { margin-top: 0; font-size: 16px; color: var(--wrong); }
+        .topics-to-review ul { padding-left: 20px; margin-bottom: 0; }
+        .topics-to-review li { margin-bottom: 8px; color: var(--text); }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -121,18 +147,21 @@
 
 <div class="container" id="start-screen">
     <h1>Тест Сетевого Инженера</h1>
-    <p class="subtitle">20 вопросов из разных тем</p>
+    <p class="subtitle">20 случайных вопросов из базы</p>
     <p style="text-align:center; color:var(--gray);" id="total-count">Загрузка базы...</p>
     <button class="btn" id="start-btn" onclick="startTest()" disabled>Начать тест</button>
 </div>
 
 <div class="container hidden" id="quiz-screen">
-    <div id="progress" style="font-size:14px; color:var(--gray); margin-bottom:12px;">Вопрос 1 из 20</div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div id="progress" style="font-size:14px; color:var(--gray);">Вопрос 1 из 20</div>
+        <button onclick="finishTest()" style="background:none; border:none; color:var(--wrong); font-size:14px; font-weight:bold; cursor:pointer;">Завершить</button>
+    </div>
+    
     <div class="topic" id="q-topic">Тема</div>
     <div class="question-text" id="q-text">Текст вопроса</div>
     <div id="q-options"></div>
     
-    <!-- Блок для пояснения -->
     <div id="q-explanation" class="explanation hidden"></div>
     
     <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Далее</button>
@@ -140,10 +169,19 @@
 
 <div class="container hidden" id="result-screen">
     <div class="result">
-        <h1>Результат</h1>
-        <div class="score" id="score-display">0</div>
-        <p id="score-text" style="color:var(--gray); margin-bottom:24px;"></p>
-        <button class="btn" onclick="startTest()">Пройти ещё раз</button>
+        <h1 id="result-title">Результат</h1>
+        
+        <div class="level-badge" id="level-display">Уровень</div>
+        
+        <div class="score" id="score-display">0 / 0</div>
+        <p id="score-percent" style="color:var(--gray); margin-bottom:24px;"></p>
+
+        <div id="review-section" class="topics-to-review hidden">
+            <h3>Что стоит подтянуть:</h3>
+            <ul id="review-list"></ul>
+        </div>
+        
+        <button class="btn" onclick="startTest()" style="margin-top: 24px;">Пройти ещё раз</button>
     </div>
 </div>
 
@@ -153,8 +191,11 @@
     let currentIndex = 0;
     let score = 0;
     let isAnswered = false;
+    
+    // Для отслеживания статистики по темам
+    let topicStats = {}; 
 
-    // Обновленный парсер (теперь читает и пояснения)
+    // Обновленный парсер
     async function loadQuestions() {
         try {
             const response = await fetch('questions.txt');
@@ -188,7 +229,7 @@
                     if (currentQ) {
                         currentQ.options.push(line.replace('-', '').trim());
                     }
-                } else if (line.startsWith('=')) { // Читаем пояснение
+                } else if (line.startsWith('=')) {
                     if (currentQ) {
                         currentQ.explanation = line.replace('=', '').trim();
                     }
@@ -223,6 +264,7 @@
         testQuestions = shuffle([...allQuestions]).slice(0, 20);
         currentIndex = 0;
         score = 0;
+        topicStats = {}; // Сброс статистики
         renderQuestion();
     }
 
@@ -234,7 +276,6 @@
         document.getElementById('q-topic').innerText = q.topic;
         document.getElementById('q-text').innerText = q.text;
         
-        // Скрываем пояснение при новом вопросе
         const expDiv = document.getElementById('q-explanation');
         expDiv.classList.add('hidden');
         expDiv.innerText = '';
@@ -260,9 +301,16 @@
         if (isAnswered) return;
         isAnswered = true;
         
+        // Инициализация статистики по теме
+        if (!topicStats[questionObj.topic]) {
+            topicStats[questionObj.topic] = { total: 0, correct: 0 };
+        }
+        topicStats[questionObj.topic].total++;
+        
         if (selected === questionObj.answer) {
             btn.classList.add('correct');
             score++;
+            topicStats[questionObj.topic].correct++;
         } else {
             btn.classList.add('wrong');
             const btns = document.querySelectorAll('.option');
@@ -271,7 +319,6 @@
             });
         }
         
-        // Показываем пояснение, если оно есть
         if (questionObj.explanation) {
             const expDiv = document.getElementById('q-explanation');
             expDiv.innerText = questionObj.explanation;
@@ -287,26 +334,85 @@
             currentIndex++;
             renderQuestion();
         } else {
-            showResults();
+            showResults(false);
         }
     }
 
-    function showResults() {
+    // Функция досрочного завершения
+    function finishTest() {
+        if (confirm("Вы уверены, что хотите завершить тест? Результат будет подсчитан по уже отвеченным вопросам.")) {
+            showResults(true);
+        }
+    }
+
+    function showResults(isEarlyFinish) {
         document.getElementById('quiz-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.remove('hidden');
         
-        const scoreDisplay = document.getElementById('score-display');
-        scoreDisplay.innerText = `${score} / ${testQuestions.length}`;
+        // Подсчет общего количества отвеченных вопросов
+        let answeredCount = 0;
+        for (let t in topicStats) {
+            answeredCount += topicStats[t].total;
+        }
         
-        if (score >= 18) {
-            scoreDisplay.className = 'score good';
-            document.getElementById('score-text').innerText = "Отлично! Вы готовы к собеседованию.";
-        } else if (score >= 14) {
-            scoreDisplay.className = 'score good';
-            document.getElementById('score-text').innerText = "Хорошо. База есть, но есть над чем поработать.";
+        if (answeredCount === 0) {
+            alert("Вы не ответили ни на один вопрос. Возвращаемся на главный экран.");
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            return;
+        }
+
+        const percent = Math.round((score / answeredCount) * 100);
+        
+        document.getElementById('result-title').innerText = isEarlyFinish ? "Тест завершен досрочно" : "Тест завершен";
+        document.getElementById('score-display').innerText = `${score} / ${answeredCount}`;
+        
+        let scoreClass = percent >= 70 ? 'good' : 'bad';
+        document.getElementById('score-display').className = `score ${scoreClass}`;
+        document.getElementById('score-percent').innerText = `Правильно: ${percent}%`;
+
+        // Определение уровня
+        const levelDisplay = document.getElementById('level-display');
+        if (percent >= 90) {
+            levelDisplay.innerText = "Уровень: Senior";
+            levelDisplay.className = "level-badge level-senior";
+        } else if (percent >= 70) {
+            levelDisplay.innerText = "Уровень: Middle+";
+            levelDisplay.className = "level-badge level-middle";
+        } else if (percent >= 50) {
+            levelDisplay.innerText = "Уровень: Middle";
+            levelDisplay.className = "level-badge level-middle";
+        } else if (percent >= 30) {
+            levelDisplay.innerText = "Уровень: Junior";
+            levelDisplay.className = "level-badge level-junior";
         } else {
-            scoreDisplay.className = 'score bad';
-            document.getElementById('score-text').innerText = "Стоит повторить теорию и попробовать снова.";
+            levelDisplay.innerText = "Уровень: Trainee (Новичок)";
+            levelDisplay.className = "level-badge level-trainee";
+        }
+
+        // Анализ тем
+        const reviewSection = document.getElementById('review-section');
+        const reviewList = document.getElementById('review-list');
+        reviewList.innerHTML = '';
+        
+        let hasWeakTopics = false;
+        
+        for (let topic in topicStats) {
+            let stats = topicStats[topic];
+            let topicPercent = (stats.correct / stats.total) * 100;
+            
+            if (topicPercent < 70) {
+                hasWeakTopics = true;
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${topic}</strong> — ${stats.correct} из ${stats.total} (${Math.round(topicPercent)}%)`;
+                reviewList.appendChild(li);
+            }
+        }
+
+        if (hasWeakTopics) {
+            reviewSection.classList.remove('hidden');
+        } else {
+            reviewSection.classList.add('hidden');
         }
     }
 
