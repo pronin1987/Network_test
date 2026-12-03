@@ -269,20 +269,16 @@
     let selectedTopic = "all";
     let currentSessionXP = 0;
     
-    // Статистика обучения
+    // Хранилище статистики: { "текст вопроса": { correct_streak: 0, wrong: 0 } }
     let srsStats = {}; 
     // Геймификация
     let userProfile = { xp: 0, streak: 0, lastVisit: null };
 
     // --- ЗАГРУЗКА ДАННЫХ ---
     async function loadData() {
-        // Загрузка профиля (XP, Streak)
         const savedProfile = localStorage.getItem('userProfile');
-        if (savedProfile) {
-            userProfile = JSON.parse(savedProfile);
-        }
+        if (savedProfile) userProfile = JSON.parse(savedProfile);
 
-        // Проверка Streak
         const today = new Date().toDateString();
         if (userProfile.lastVisit) {
             const lastDate = new Date(userProfile.lastVisit);
@@ -290,20 +286,15 @@
             const diffTime = Math.abs(todayDate - lastDate);
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
             
-            if (diffDays === 1) {
-                userProfile.streak += 1; // Зашли на следующий день
-            } else if (diffDays > 1) {
-                userProfile.streak = 1; // Пропустили день, серия сброшена
-            }
-            // Если diffDays === 0, значит зашли второй раз за день, серия не меняется
+            if (diffDays === 1) userProfile.streak += 1;
+            else if (diffDays > 1) userProfile.streak = 1;
         } else {
-            userProfile.streak = 1; // Первый визит
+            userProfile.streak = 1;
         }
         userProfile.lastVisit = today;
         saveProfile();
         updateGamificationUI();
 
-        // Загрузка вопросов
         try {
             const response = await fetch('questions.txt');
             const text = await response.text();
@@ -341,9 +332,7 @@
                         currentQ.explanation = trimmed.replace('=', '').trim();
                     }
                 } else if (currentQ && !trimmed.startsWith('#')) {
-                    if (currentQ.answer === null) {
-                        currentQ.text += '\n' + line.trimRight();
-                    }
+                    if (currentQ.answer === null) currentQ.text += '\n' + line.trimRight();
                 }
             }
             if (currentQ) allQuestions.push(currentQ);
@@ -363,9 +352,7 @@
             });
             
             document.getElementById('total-count').innerText = `Всего вопросов в базе: ${allQuestions.length}`;
-            if (allQuestions.length > 0) {
-                document.getElementById('start-btn').disabled = false;
-            }
+            if (allQuestions.length > 0) document.getElementById('start-btn').disabled = false;
         } catch (e) {
             console.error(e);
             document.getElementById('total-count').innerText = "Ошибка загрузки базы";
@@ -389,7 +376,6 @@
         updateGamificationUI();
     }
 
-    // --- УТИЛИТЫ ---
     function goToStart() {
         document.getElementById('result-screen').classList.add('hidden');
         document.getElementById('quiz-screen').classList.add('hidden');
@@ -407,7 +393,7 @@
         }
     }
 
-    // --- ЛОГИКА ТЕСТА ---
+    // --- НОВАЯ ЛОГИКА ВЫБОРА ВОПРОСОВ (КАРТОЧКИ ЛЕЙТНЕРА) ---
     function startTest() {
         selectedTopic = document.getElementById('topic-select').value;
         let pool = selectedTopic === 'all' ? allQuestions : allQuestions.filter(q => q.topic === selectedTopic);
@@ -417,22 +403,49 @@
             return;
         }
 
-        let weightedPool = pool.map(q => {
-            let stat = srsStats[q.text] || { correct: 0, wrong: 0 };
-            let weight = 1 + (stat.wrong * 3) - (stat.correct * 0.5);
-            if (weight < 1) weight = 1;
-            return { q, weight };
+        let newQuestions = [];      // Никогда не отвечали
+        let learningQuestions = []; // Ошибались, но еще не исправили (streak < 2)
+        let masteredQuestions = []; // Ответили правильно 2+ раза подряд
+
+        pool.forEach(q => {
+            let stat = srsStats[q.text] || { correct_streak: 0, wrong: 0 };
+            if (!stat.correct_streak && !stat.wrong) {
+                newQuestions.push(q);
+            } else if (stat.correct_streak >= 2) {
+                masteredQuestions.push(q);
+            } else {
+                learningQuestions.push(q);
+            }
         });
 
-        weightedPool.sort((a, b) => b.weight - a.weight);
-        
-        const testSize = Math.min(20, weightedPool.length);
-        testQuestions = weightedPool.slice(0, testSize).map(item => item.q);
-        
-        for (let i = testQuestions.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [testQuestions[i], testQuestions[j]] = [testQuestions[j], testQuestions[i]];
+        // Перемешиваем
+        newQuestions.sort(() => Math.random() - 0.5);
+        learningQuestions.sort(() => Math.random() - 0.5);
+        masteredQuestions.sort(() => Math.random() - 0.5);
+
+        let selectedQuestions = [];
+        const targetSize = 20;
+
+        // 1. Сначала берем проблемные (learning)
+        selectedQuestions = selectedQuestions.concat(learningQuestions);
+
+        // 2. Если проблемных меньше 20, добираем новыми (new)
+        if (selectedQuestions.length < targetSize) {
+            const needed = targetSize - selectedQuestions.length;
+            selectedQuestions = selectedQuestions.concat(newQuestions.slice(0, needed));
         }
+
+        // 3. Если все равно меньше 20 (например, база маленькая), добираем освоенными (mastered)
+        if (selectedQuestions.length < targetSize) {
+            const needed = targetSize - selectedQuestions.length;
+            selectedQuestions = selectedQuestions.concat(masteredQuestions.slice(0, needed));
+        }
+
+        // Обрезаем до 20 (если learning было больше 20, возьмем 20 случайных)
+        selectedQuestions = selectedQuestions.slice(0, targetSize);
+
+        // Финальное перемешивание
+        testQuestions = selectedQuestions.sort(() => Math.random() - 0.5);
 
         document.getElementById('start-screen').classList.add('hidden');
         document.getElementById('result-screen').classList.add('hidden');
@@ -478,28 +491,30 @@
         if (isAnswered) return;
         isAnswered = true;
         
-        if (!topicStats[questionObj.topic]) {
-            topicStats[questionObj.topic] = { total: 0, correct: 0 };
-        }
+        if (!topicStats[questionObj.topic]) topicStats[questionObj.topic] = { total: 0, correct: 0 };
         topicStats[questionObj.topic].total++;
         
+        // Инициализация статистики для вопроса
         if (!srsStats[questionObj.text]) {
-            srsStats[questionObj.text] = { correct: 0, wrong: 0 };
+            srsStats[questionObj.text] = { correct_streak: 0, wrong: 0 };
         }
 
         if (selected === questionObj.answer) {
             btn.classList.add('correct');
             score++;
             topicStats[questionObj.topic].correct++;
-            srsStats[questionObj.text].correct++;
-            addXP(10); // +10 XP за правильный ответ
+            // Увеличиваем серию правильных ответов
+            srsStats[questionObj.text].correct_streak += 1;
+            addXP(10);
         } else {
             btn.classList.add('wrong');
             document.querySelectorAll('.option').forEach(b => {
                 if (b.innerText === questionObj.answer) b.classList.add('correct');
             });
-            srsStats[questionObj.text].wrong++;
-            addXP(2); // +2 XP за попытку (учимся на ошибках)
+            // При ошибке сбрасываем серию правильных ответов и увеличиваем счетчик ошибок
+            srsStats[questionObj.text].correct_streak = 0; 
+            srsStats[questionObj.text].wrong += 1;
+            addXP(2);
         }
         
         localStorage.setItem('srsStats', JSON.stringify(srsStats));
@@ -524,9 +539,7 @@
     }
 
     function finishTest() {
-        if (confirm("Завершить тренировку досрочно?")) {
-            showResults();
-        }
+        if (confirm("Завершить тренировку досрочно?")) showResults();
     }
 
     function showResults() {
@@ -548,7 +561,6 @@
         document.getElementById('score-display').className = `score ${percent >= 70 ? 'good' : 'bad'}`;
         document.getElementById('score-percent').innerText = `Правильно: ${percent}%`;
         
-        // Отображение заработанного XP
         document.getElementById('earned-xp-display').innerText = `+${currentSessionXP} XP за тренировку`;
 
         const levelDisplay = document.getElementById('level-display');
