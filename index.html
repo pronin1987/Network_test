@@ -17,6 +17,7 @@
             --explanation-text: #004080;
             --code-bg: #1e1e1e;
             --code-text: #d4d4d4;
+            --xp-gold: #ffcc00;
         }
         @media (prefers-color-scheme: dark) {
             :root {
@@ -53,6 +54,22 @@
         h1 { font-size: 24px; text-align: center; margin-bottom: 8px; }
         .subtitle { text-align: center; color: var(--gray); font-size: 14px; margin-bottom: 24px; }
         
+        /* Геймификация на главном экране */
+        .gamification-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 12px; color: var(--gray); text-transform: uppercase; margin-top: 4px; }
+        .stat-xp .stat-value { color: var(--xp-gold); }
+        .stat-streak .stat-value { color: #ff9500; }
+
         .btn {
             display: block;
             width: 100%;
@@ -93,13 +110,12 @@
             font-weight: 600;
         }
         
-        /* Стиль для кода/конфигурации */
         .question-text { 
             font-size: 17px; 
             font-weight: 500; 
             margin-bottom: 24px; 
             line-height: 1.5; 
-            white-space: pre-wrap; /* Сохраняет переносы строк */
+            white-space: pre-wrap;
             font-family: "Consolas", "Courier New", monospace;
             background: var(--code-bg);
             color: var(--code-text);
@@ -178,10 +194,23 @@
 <!-- ГЛАВНЫЙ ЭКРАН -->
 <div class="container" id="start-screen">
     <h1>Тренажер Сетевого Инженера</h1>
+    
+    <!-- Блок геймификации -->
+    <div class="gamification-bar">
+        <div class="stat-item stat-xp">
+            <span class="stat-value" id="xp-display">0</span>
+            <span class="stat-label">XP (Опыт)</span>
+        </div>
+        <div class="stat-item stat-streak">
+            <span class="stat-value" id="streak-display">0</span>
+            <span class="stat-label">Дней подряд 🔥</span>
+        </div>
+    </div>
+
     <p class="subtitle" id="total-count">Загрузка базы...</p>
     
-    <div style="background: var(--bg); padding: 12px; border-radius: 12px; font-size: 14px; margin-bottom: 20px; color: var(--gray);">
-        Режим тренировки: вопросы, в которых вы чаще ошибаетесь, будут появляться чаще. Мы учимся на ошибках.
+    <div style="background: var(--bg); padding: 12px; border-radius: 12px; font-size: 13px; margin-bottom: 20px; color: var(--gray);">
+        Тренировка с интервальным повторением: вопросы, где вы чаще ошибаетесь, будут появляться чаще.
     </div>
 
     <label for="topic-select" style="font-size:14px; color:var(--gray);">Выберите тему:</label>
@@ -217,7 +246,9 @@
         <div class="level-badge" id="level-display">Уровень</div>
         
         <div class="score" id="score-display">0 / 0</div>
-        <p id="score-percent" style="color:var(--gray); margin-bottom:24px;"></p>
+        <p id="score-percent" style="color:var(--gray); margin-bottom:10px;"></p>
+        
+        <p style="font-weight: bold; color: var(--xp-gold);" id="earned-xp-display">+0 XP за тренировку</p>
 
         <div id="review-section" class="topics-to-review hidden">
             <h3>Темы, требующие внимания:</h3>
@@ -236,12 +267,43 @@
     let isAnswered = false;
     let topicStats = {}; 
     let selectedTopic = "all";
+    let currentSessionXP = 0;
     
-    // Хранилище статистики: { "текст вопроса": { weight: 1, correct: 0, wrong: 0 } }
+    // Статистика обучения
     let srsStats = {}; 
+    // Геймификация
+    let userProfile = { xp: 0, streak: 0, lastVisit: null };
 
-    // --- ЗАГРУЗКА ВОПРОСОВ ---
-    async function loadQuestions() {
+    // --- ЗАГРУЗКА ДАННЫХ ---
+    async function loadData() {
+        // Загрузка профиля (XP, Streak)
+        const savedProfile = localStorage.getItem('userProfile');
+        if (savedProfile) {
+            userProfile = JSON.parse(savedProfile);
+        }
+
+        // Проверка Streak
+        const today = new Date().toDateString();
+        if (userProfile.lastVisit) {
+            const lastDate = new Date(userProfile.lastVisit);
+            const todayDate = new Date(today);
+            const diffTime = Math.abs(todayDate - lastDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+            
+            if (diffDays === 1) {
+                userProfile.streak += 1; // Зашли на следующий день
+            } else if (diffDays > 1) {
+                userProfile.streak = 1; // Пропустили день, серия сброшена
+            }
+            // Если diffDays === 0, значит зашли второй раз за день, серия не меняется
+        } else {
+            userProfile.streak = 1; // Первый визит
+        }
+        userProfile.lastVisit = today;
+        saveProfile();
+        updateGamificationUI();
+
+        // Загрузка вопросов
         try {
             const response = await fetch('questions.txt');
             const text = await response.text();
@@ -251,7 +313,6 @@
             let currentQ = null;
             
             for (let line of lines) {
-                // Не тримим полностью, чтобы сохранить отступы в конфигах, но проверяем начало
                 let trimmed = line.trim();
                 if (!trimmed) continue;
                 
@@ -280,7 +341,6 @@
                         currentQ.explanation = trimmed.replace('=', '').trim();
                     }
                 } else if (currentQ && !trimmed.startsWith('#')) {
-                    // Если это продолжение текста вопроса (многострочный конфиг)
                     if (currentQ.answer === null) {
                         currentQ.text += '\n' + line.trimRight();
                     }
@@ -290,13 +350,9 @@
             
             allQuestions = allQuestions.filter(q => q.answer && q.options.length >= 2);
             
-            // Восстанавливаем статистику
             const savedStats = localStorage.getItem('srsStats');
-            if (savedStats) {
-                srsStats = JSON.parse(savedStats);
-            }
+            if (savedStats) srsStats = JSON.parse(savedStats);
 
-            // Заполняем список тем
             const topics = [...new Set(allQuestions.map(q => q.topic))].sort();
             const select = document.getElementById('topic-select');
             topics.forEach(t => {
@@ -316,6 +372,23 @@
         }
     }
 
+    // --- ГЕЙМИФИКАЦИЯ ---
+    function saveProfile() {
+        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+    }
+
+    function updateGamificationUI() {
+        document.getElementById('xp-display').innerText = userProfile.xp;
+        document.getElementById('streak-display').innerText = userProfile.streak;
+    }
+
+    function addXP(amount) {
+        userProfile.xp += amount;
+        currentSessionXP += amount;
+        saveProfile();
+        updateGamificationUI();
+    }
+
     // --- УТИЛИТЫ ---
     function goToStart() {
         document.getElementById('result-screen').classList.add('hidden');
@@ -324,47 +397,38 @@
     }
 
     function resetStats() {
-        if (confirm("Вы уверены? Весь прогресс обучения будет удален.")) {
+        if (confirm("Вы уверены? Весь прогресс обучения (XP, серия дней, статистика ошибок) будет удален.")) {
             srsStats = {};
+            userProfile = { xp: 0, streak: 1, lastVisit: new Date().toDateString() };
             localStorage.removeItem('srsStats');
+            saveProfile();
+            updateGamificationUI();
             alert("Прогресс сброшен.");
         }
     }
 
-    // --- ЛОГИКА ТЕСТА (SPACED REPETITION) ---
+    // --- ЛОГИКА ТЕСТА ---
     function startTest() {
         selectedTopic = document.getElementById('topic-select').value;
-        
-        let pool = allQuestions;
-        if (selectedTopic !== 'all') {
-            pool = allQuestions.filter(q => q.topic === selectedTopic);
-        }
+        let pool = selectedTopic === 'all' ? allQuestions : allQuestions.filter(q => q.topic === selectedTopic);
         
         if (pool.length === 0) {
             alert("В этой теме нет вопросов.");
             return;
         }
 
-        // Сортируем пул по "весу" (приоритету)
-        // Чем выше вес, тем чаще вопрос должен появляться.
-        // Вес = 1 (новый вопрос) + (ошибки * 3) - (правильные ответы * 0.5)
-        
         let weightedPool = pool.map(q => {
             let stat = srsStats[q.text] || { correct: 0, wrong: 0 };
             let weight = 1 + (stat.wrong * 3) - (stat.correct * 0.5);
-            if (weight < 1) weight = 1; // Минимальный вес, чтобы не исчезал совсем
+            if (weight < 1) weight = 1;
             return { q, weight };
         });
 
-        // Сортируем по убыванию веса (самые проблемные вопросы вверх)
         weightedPool.sort((a, b) => b.weight - a.weight);
         
-        // Берем первые 20 (или меньше, если пул маленький)
         const testSize = Math.min(20, weightedPool.length);
-        // Перемешиваем выбранную двадцатку, чтобы внутри нее не было строгого порядка
         testQuestions = weightedPool.slice(0, testSize).map(item => item.q);
         
-        // Перемешиваем еще раз для разнообразия
         for (let i = testQuestions.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [testQuestions[i], testQuestions[j]] = [testQuestions[j], testQuestions[i]];
@@ -376,6 +440,7 @@
         
         currentIndex = 0;
         score = 0;
+        currentSessionXP = 0;
         topicStats = {};
         renderQuestion();
     }
@@ -386,8 +451,6 @@
         
         document.getElementById('progress').innerText = `Вопрос ${currentIndex + 1} из ${testQuestions.length}`;
         document.getElementById('q-topic').innerText = q.topic;
-        
-        // Для многострочных конфигов textContent безопаснее innerText
         document.getElementById('q-text').textContent = q.text; 
         
         const expDiv = document.getElementById('q-explanation');
@@ -397,7 +460,6 @@
         const optionsDiv = document.getElementById('q-options');
         optionsDiv.innerHTML = '';
         
-        // Перемешиваем варианты ответов
         const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
         
         shuffledOptions.forEach(opt => {
@@ -421,7 +483,6 @@
         }
         topicStats[questionObj.topic].total++;
         
-        // Обновление SRS статистики
         if (!srsStats[questionObj.text]) {
             srsStats[questionObj.text] = { correct: 0, wrong: 0 };
         }
@@ -431,15 +492,16 @@
             score++;
             topicStats[questionObj.topic].correct++;
             srsStats[questionObj.text].correct++;
+            addXP(10); // +10 XP за правильный ответ
         } else {
             btn.classList.add('wrong');
             document.querySelectorAll('.option').forEach(b => {
                 if (b.innerText === questionObj.answer) b.classList.add('correct');
             });
             srsStats[questionObj.text].wrong++;
+            addXP(2); // +2 XP за попытку (учимся на ошибках)
         }
         
-        // Сохраняем SRS статистику
         localStorage.setItem('srsStats', JSON.stringify(srsStats));
         
         if (questionObj.explanation) {
@@ -485,8 +547,10 @@
         document.getElementById('score-display').innerText = `${score} / ${answeredCount}`;
         document.getElementById('score-display').className = `score ${percent >= 70 ? 'good' : 'bad'}`;
         document.getElementById('score-percent').innerText = `Правильно: ${percent}%`;
+        
+        // Отображение заработанного XP
+        document.getElementById('earned-xp-display').innerText = `+${currentSessionXP} XP за тренировку`;
 
-        // Уровень (для мотивации)
         const levelDisplay = document.getElementById('level-display');
         let levelText = "Ученик";
         let levelClass = "level-badge level-trainee";
@@ -498,7 +562,6 @@
         levelDisplay.innerText = `Твой уровень: ${levelText}`;
         levelDisplay.className = levelClass;
 
-        // Анализ тем
         const reviewSection = document.getElementById('review-section');
         const reviewList = document.getElementById('review-list');
         reviewList.innerHTML = '';
@@ -517,7 +580,7 @@
         reviewSection.classList.toggle('hidden', !hasWeakTopics);
     }
 
-    window.onload = loadQuestions;
+    window.onload = loadData;
 </script>
 </body>
 </html>
